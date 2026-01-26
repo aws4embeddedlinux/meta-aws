@@ -1,6 +1,13 @@
 SUMMARY = "Amazon Corretto 11"
 HOMEPAGE = "https://github.com/corretto/corretto-11"
 
+COMPATIBLE_MACHINE:armv7a = "(.*)"
+COMPATIBLE_MACHINE:armv7ve = "(.*)"
+COMPATIBLE_MACHINE:x86 = "(.*)"
+COMPATIBLE_MACHINE:x86-64 = "(.*)"
+COMPATIBLE_MACHINE:aarch64 = "(.*)"
+COMPATIBLE_MACHINE:riscv64 = "null"
+
 # nooelint: oelint.vars.srcurichecksum:SRC_URI[aarch64.md5sum]
 SRC_URI:aarch64 = "https://corretto.aws/downloads/resources/${PV}/amazon-corretto-${PV}-linux-aarch64.tar.gz;name=aarch64"
 
@@ -21,10 +28,6 @@ SRC_URI[aarch64.sha256sum] = "c922bdb3b9ee3eb2e5c6c15f39147d79f4698cd17e181423fe
 SRC_URI[arm.sha256sum] = "7e4c113943f73e9ff53dc9ee2cb86e206ce1d89f6acb5b985184964cd9c7e021"
 SRC_URI[x86.sha256sum] = "157dd35d976e15d17f89d331717dfa03ce24061a909e27beeef1725303185b50"
 
-COMPATIBLE_MACHINE:armv7a = "(.*)"
-COMPATIBLE_MACHINE:armv7ve = "(.*)"
-COMPATIBLE_MACHINE:x86 = "(.*)"
-
 # also available in master (not kirkstone) in classes-recipe: github-releases
 UPSTREAM_CHECK_REGEX ?= "releases/tag/v?(?P<pver>\d+(\.\d+)+)"
 
@@ -32,6 +35,8 @@ UPSTREAM_CHECK_URI = "https://github.com/corretto/corretto-11/tags"
 
 ALTERNATIVE_PRIORITY = "60"
 RPROVIDES:${PN} = "java jdk-11 java-11"
+RCONFLICTS:${PN}:x86-64 = "corretto-8-bin corretto-17-bin corretto-21-bin corretto-25-bin"
+RCONFLICTS:${PN}-ptest:x86-64 = "corretto-8-bin-ptest corretto-17-bin-ptest corretto-21-bin-ptest corretto-25-bin-ptest"
 
 # nooelint: oelint.file.underscores
 require corretto-bin-common.inc
