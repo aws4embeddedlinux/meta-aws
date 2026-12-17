@@ -45,12 +45,12 @@ EXTRA_OECMAKE += "\
 # for generating Makefiles to run tests
 OECMAKE_GENERATOR = "Unix Makefiles"
 
-# build-deps is enabled by default to use the crt versions that comes as a git submodule,
-# this also means that it conflicts with the other standalone versions as it installs the same library if installed separate.
+# build-deps builds the crt versions that come as git submodules instead of using the standalone recipes.
+# It is disabled by default: the bundled copies install the same headers and libraries as the standalone
+# aws-c-*, aws-checksums and s2n recipes, which conflicts with them.
 PACKAGECONFIG[build-deps] = "-DBUILD_DEPS=ON,-DBUILD_DEPS=OFF"
 
 PACKAGECONFIG ??= "\
-    build-deps \
     ${@bb.utils.contains('PTEST_ENABLED', '1', 'with-tests', '', d)} \
     "
 
@@ -58,7 +58,10 @@ PACKAGECONFIG:append:riscv64 = " \
     static \
 "
 
-PACKAGECONFIG:append:x86-64 = " ${@bb.utils.contains('PTEST_ENABLED', '1', 'sanitize', '', d)}"
+# Sanitizer is disabled with build-deps=OFF because system SDK libraries
+# are not compiled with ASan, causing ASan runtime load order errors.
+# TODO: Re-enable by adding sanitize PACKAGECONFIG to all SDK chain recipes.
+#PACKAGECONFIG:append:x86-64 = " ${@bb.utils.contains('PTEST_ENABLED', '1', 'sanitize', '', d)}"
 
 EXTRA_OECMAKE += "${@bb.utils.contains('PACKAGECONFIG', 'sanitize', '-DCMAKE_BUILD_TYPE=Debug', '-DCMAKE_BUILD_TYPE=Release', d)}"
 
