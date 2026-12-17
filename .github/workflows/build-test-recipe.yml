@@ -187,6 +187,34 @@ jobs:
               esac
             fi
 
+            # Check explicit COMPATIBLE_MACHINE:$ARCH = "null"
+            case "${{ matrix.machine }}" in
+              qemuarm)
+                if echo "$RECIPE_FILES" | xargs grep -qE "COMPATIBLE_MACHINE:(arm|armv7[ave]*)[[:space:]]*=[[:space:]]*\"null\"" 2>/dev/null; then
+                  echo "Skipping $recipe: COMPATIBLE_MACHINE:arm/armv7 = null"
+                  SKIP_RECIPE=true
+                fi
+                ;;
+              qemuarm64)
+                if echo "$RECIPE_FILES" | xargs grep -q "COMPATIBLE_MACHINE:aarch64[[:space:]]*=[[:space:]]*\"null\"" 2>/dev/null; then
+                  echo "Skipping $recipe: COMPATIBLE_MACHINE:aarch64 = null"
+                  SKIP_RECIPE=true
+                fi
+                ;;
+              qemux86-64)
+                if echo "$RECIPE_FILES" | xargs grep -q "COMPATIBLE_MACHINE:x86-64[[:space:]]*=[[:space:]]*\"null\"" 2>/dev/null; then
+                  echo "Skipping $recipe: COMPATIBLE_MACHINE:x86-64 = null"
+                  SKIP_RECIPE=true
+                fi
+                ;;
+              qemuriscv64)
+                if echo "$RECIPE_FILES" | xargs grep -q "COMPATIBLE_MACHINE:riscv64[[:space:]]*=[[:space:]]*\"null\"" 2>/dev/null; then
+                  echo "Skipping $recipe: COMPATIBLE_MACHINE:riscv64 = null"
+                  SKIP_RECIPE=true
+                fi
+                ;;
+            esac
+
             if [ "$SKIP_RECIPE" = "false" ]; then
               FILTERED_RECIPES+="$recipe "
             fi
