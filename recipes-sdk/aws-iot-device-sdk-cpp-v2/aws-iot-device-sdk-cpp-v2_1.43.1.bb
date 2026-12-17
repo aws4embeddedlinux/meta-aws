@@ -5,7 +5,12 @@ LICENSE = "Apache-2.0"
 
 LIC_FILES_CHKSUM = "file://${UNPACKDIR}/${BP}/documents/LICENSE;md5=f91e61641e7a96835dea6926a65f4702"
 
-DEPENDS += "${@bb.utils.contains('PACKAGECONFIG', 'build-deps', 'openssl', 'aws-c-iot', d)}"
+# With build-deps disabled (the default) the SDK links the standalone CRT
+# libraries instead of building its own copies from git submodules.
+SDK_SYSTEM_CRT_DEPENDS = "aws-crt-cpp aws-c-auth aws-c-cal aws-c-common \
+    aws-c-compression aws-c-event-stream aws-c-http aws-c-io aws-c-iot \
+    aws-c-mqtt aws-c-s3 aws-c-sdkutils aws-checksums s2n"
+DEPENDS += "${@bb.utils.contains('PACKAGECONFIG', 'build-deps', 'openssl', '${SDK_SYSTEM_CRT_DEPENDS}', d)}"
 
 PROVIDES += "aws/aws-iot-device-sdk-cpp-v2"
 
@@ -37,13 +42,12 @@ FILES_SOLIBSDEV = ""
 # enable PACKAGECONFIG = "static" to build static instead of shared libs
 PACKAGECONFIG[static] = "-DBUILD_SHARED_LIBS=OFF,-DBUILD_SHARED_LIBS=ON"
 
-# build-deps is enabled by default to use the aws-c-iot lib (and its dependencies) version that comes as a git submodule,
-# this also means that it conflicts with the aws-c-iot as it installs the same library if installed separate.
+# build-deps builds the aws-c-iot lib (and its dependencies) from the git submodules instead of using the
+# standalone recipes. It is disabled by default: the bundled libraries install the same files as the
+# standalone aws-c-*, aws-checksums and s2n packages, so the two cannot be installed together.
 PACKAGECONFIG[build-deps] = "-DBUILD_DEPS=ON,-DBUILD_DEPS=OFF"
 
-PACKAGECONFIG ??= "\
-    build-deps \
-    "
+PACKAGECONFIG ??= ""
 
 FILES:${PN} += "${@bb.utils.contains('PACKAGECONFIG', 'build-deps', '/usr/lib/*', '', d)}"
 FILES:${PN} += "${libdir}/lib*.so.*"
