@@ -20,7 +20,7 @@ jobs:
             echo "release_name=$release_name" >> $GITHUB_OUTPUT
       - name: install required packages to run yocto-check-layer
         run: |
-          sudo apt-get -y install gawk wget git diffstat unzip texinfo gcc build-essential chrpath socat cpio python3 xz-utils zstd liblz4-tool locales
+          sudo apt-get -y install gawk wget git diffstat unzip texinfo gcc build-essential chrpath socat cpio python3 xz-utils zstd lz4 locales
           echo "en_US.UTF-8 UTF-8" | sudo tee --append /etc/locale.gen
           sudo locale-gen
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
