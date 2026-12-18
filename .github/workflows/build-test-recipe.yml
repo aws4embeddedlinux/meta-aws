@@ -252,6 +252,14 @@ jobs:
             echo "Excluded aws-cli (v1) due to conflict with aws-cli-v2"
           fi
 
+          # Corretto JDKs declare RCONFLICTS with each other on x86-64 only (see their
+          # recipes), so on qemux86-64 keep only corretto-11-bin (maven needs java-11).
+          if [ "${{ matrix.machine }}" = "qemux86-64" ] && echo "$RECIPES" | grep -qw "corretto-11-bin"; then
+            RECIPES=$(echo "$RECIPES" | tr ' ' '\n' | grep -v '^corretto-[0-9]*-bin$' | tr '\n' ' ')
+            RECIPES="$RECIPES corretto-11-bin"
+            echo "Kept only corretto-11-bin on qemux86-64 (corretto versions conflict on x86-64)"
+          fi
+
           # Handle RCONFLICTS: aws-iot-device-sdk-cpp-v2 conflicts with aws-c-iot (see #15582)
           # The SDK bundles its own aws-c-iot when build-deps is enabled
           if echo "$RECIPES" | grep -qw "aws-iot-device-sdk-cpp-v2" && echo "$RECIPES" | grep -qw "aws-c-iot"; then
