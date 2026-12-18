@@ -1,6 +1,6 @@
 addtask do_update_maven_deps after do_patch
-do_update_maven_deps[nostamp] = "1"
-do_update_maven_deps[network] = "1"
+do_update_maven_deps[nostamp] = True
+do_update_maven_deps[network] = True
 do_update_maven_deps[depends] += "maven-native:do_populate_sysroot jdk-11-native:do_populate_sysroot"
 do_update_maven_deps[dirs] = "${S}"
 
