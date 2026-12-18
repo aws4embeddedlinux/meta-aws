@@ -40,9 +40,11 @@ cd meta-aws && git checkout scarthgap-2026.16.0
 
 | Branch | Yocto Release | Status | EOL |
 |--------|---------------|--------|-----|
-| master | Development | Active | — |
-| whinlatter | 5.3 | Active | May 2026 |
+| master | Development (OE master) | Active | — |
+| wrynose | 6.0 LTS | Active | April 2030 |
 | scarthgap | 5.0 LTS | Active | April 2028 |
+
+Only the current LTS releases have release branches; non-LTS releases are not supported. Older branches (e.g. whinlatter, kirkstone) are no longer maintained.
 
 See [Yocto Project Releases](https://wiki.yoctoproject.org/wiki/Releases) for official EOL dates.
 

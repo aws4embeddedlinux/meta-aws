@@ -4,7 +4,7 @@ on:
       inputs:
         branches:
           description: 'branches to ff merge branch-next into'
-          default: '["master", "scarthgap", "whinlatter"]'
+          default: '["master", "scarthgap", "wrynose"]'
           required: true
 permissions:
   contents: read

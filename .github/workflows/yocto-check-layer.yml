@@ -54,9 +54,6 @@ jobs:
             scarthgap)
               BITBAKE_BRANCH="2.8"
               ;;
-            whinlatter)
-              BITBAKE_BRANCH="2.16"
-              ;;
             wrynose)
               BITBAKE_BRANCH="2.18"
               ;;
