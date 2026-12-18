@@ -39,7 +39,7 @@ SRC_URI = "\
 
 SRCREV = "e84e54774f4d1f021bd195a66a0c2457faea7346"
 
-UPSTREAM_CHECK_COMMITS = "1"
+UPSTREAM_CHECK_COMMITS = True
 
 PACKAGECONFIG:append:x86-64 = " ${@bb.utils.contains('PTEST_ENABLED', '1', 'sanitize', '', d)}"
 
