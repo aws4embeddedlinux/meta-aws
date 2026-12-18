@@ -51,7 +51,7 @@ ALTERNATIVE_NAMES = "\
 # nooelint: oelint.file.underscores
 require corretto-bin-common.inc
 
-do_package_qa[noexec] = "1"
+do_package_qa[noexec] = True
 EXCLUDE_FROM_SHLIBS = "1"
 
 # this is used by meta-aws-tests to find this recipe for ptests, so it should stay in this file instead of moving into corretto-bin-common
