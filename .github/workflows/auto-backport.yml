@@ -22,7 +22,7 @@ on:
       target_branches:
         description: 'Space-separated target branches'
         required: false
-        default: 'scarthgap-next whinlatter-next wrynose-next'
+        default: 'scarthgap-next wrynose-next'
         type: string
   pull_request_target:
     branches:
@@ -108,7 +108,7 @@ jobs:
             else
               echo "sha256sums=" >> $GITHUB_OUTPUT
             fi
-            echo "target_branches=scarthgap-next whinlatter-next wrynose-next" >> $GITHUB_OUTPUT
+            echo "target_branches=scarthgap-next wrynose-next" >> $GITHUB_OUTPUT
             echo "skip=false" >> $GITHUB_OUTPUT
           fi
 
