@@ -293,7 +293,7 @@ jobs:
            sudo RECIPES="$RECIPES" BUILD_DIR="$BUILD_DIR" -u yoctouser bash -c '
              cd  ${{ github.workspace }}
              source ${BUILD_DIR}/build/init-build-env
-             echo QEMU_USE_KVM = \"\" >> conf/local.conf
+             echo QEMU_USE_KVM = False >> conf/local.conf
              # set to max for arm32
              echo QB_MEM:arm = \"-m 3G\" >> conf/local.conf
              echo QB_MEM = \"-m 8G\" >> conf/local.conf
