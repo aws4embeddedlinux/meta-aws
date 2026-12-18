@@ -1,4 +1,4 @@
-# oelint-disable: oelint.bbclass.underscores
+# nooelint: oelint.bbclass.underscores
 # Common installation logic for AWS Greengrass (V2 Java / bin) plugins
 # Requires:
 #   PLUGIN_SRC_NAME  - JAR filename in ${WORKDIR}
