@@ -21,7 +21,7 @@ SRC_URI = "\
     "
 
 # this recipe should be released only together with amazon-kvs-producer-sdk-pic and amazon-kvs-producer-sdk-cpp and amazon-kvs-webrtc-sdk
-UPSTREAM_VERSION_UNKNOWN = "1"
+UPSTREAM_VERSION_UNKNOWN = True
 # set to match only git_invalid_tag_regex because UPSTREAM_VERSION_UNKNOWN seems to be broken for git
 UPSTREAM_CHECK_GITTAGREGEX = "git_invalid_tag_regex"
 SRCREV = "a8e17c498a0200e2b36f71a9d3842c8680e03c38"
