@@ -8,11 +8,13 @@ do_install:append:aws-ec2 () {
     install -T -m 0644 ${UNPACKDIR}/cloud.cfg ${D}${sysconfdir}/cloud/cloud.cfg
 }
 
+# nooelint: oelint.vars.noncoreoverride
 SYSTEMD_PACKAGES = "${PN}-systemd"
 SYSTEMD_SERVICE:${PN}-systemd = "cloud-init-local.service cloud-init-main.service cloud-init-network.service cloud-config.service cloud-final.service"
 SYSTEMD_AUTO_ENABLE:${PN}-systemd = "enable"
 
 inherit features_check
+# nooelint: oelint.vars.noncoreoverride
 REQUIRED_DISTRO_FEATURES = "virtualization"
 
 # nooelint: oelint.func.specific
