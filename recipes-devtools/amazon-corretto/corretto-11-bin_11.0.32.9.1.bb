@@ -45,10 +45,6 @@ require corretto-bin-common.inc
 # nooelint: oelint.vars.insaneskip:INSANE_SKIP
 INSANE_SKIP:${PN} += "ldflags"
 
-RDEPENDS:${PN}-ptest:prepend = "\
-    greengrass \
-    "
-
 # this is used by meta-aws-tests to find this recipe for ptests, so it should stay in this file instead of moving into corretto-bin-common
 inherit ptest
 
