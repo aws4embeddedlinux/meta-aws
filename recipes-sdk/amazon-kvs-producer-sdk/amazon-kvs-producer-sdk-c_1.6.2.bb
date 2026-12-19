@@ -28,6 +28,11 @@ SRCREV = "a8e17c498a0200e2b36f71a9d3842c8680e03c38"
 
 inherit cmake pkgconfig ptest
 
+# depends on amazon-kvs-producer-pic, which is not available on these
+COMPATIBLE_MACHINE:riscv64 = "null"
+# nooelint: oelint.vars.specific
+COMPATIBLE_HOST:arm = "null"
+
 PACKAGECONFIG ??= "\
      ${@bb.utils.contains('PTEST_ENABLED', '1', 'with-tests', '', d)} \
      "
