@@ -24,13 +24,15 @@ SRC_URI = "\
 
 # v1.10.1 does not build against aws-iot-device-sdk-cpp-v2 >= 1.4x (aws-c-io socket
 # API change), and its bundled SDK v1.30.3 does not build with OpenSSL 4. Use upstream
-# main ("Update aws-iot-device-sdk-cpp-v2 to v1.42.0") until there is a newer release.
+# main ("Update aws-iot-device-sdk-cpp-v2 to v1.42.0") until there is a newer release
+# (https://github.com/awslabs/aws-iot-device-client/issues/534).
 PV = "1.10.1+git"
 SRCREV = "2e20e2149673d0bab2ed3880a475cfaff3c53102"
 
+# Bundled SDK: v1.45.4 instead of upstream main's v1.42.0, because v1.45.4 bundles
+# s2n v1.7.14, the first series that builds with OpenSSL 4 (v1.42.0 has s2n v1.6.4).
 # nooelint: oelint.vars.specific
-SRCREV_aws-iot-device-sdk-cpp-v2 = "45e6945429bbfa363459829ba54db58a98969bad"
-# must match CMakeLists.txt.awssdk (check is done through failing patch)
+SRCREV_aws-iot-device-sdk-cpp-v2 = "446a14a01f750ea4dc88773e76372cad4eda41bd"
 
 # nooelint: oelint.vars.specific
 SRCREV_googletest = "15460959cbbfa20e66ef0b5ab497367e47fc0a04"
@@ -41,7 +43,7 @@ SRCREV_FORMAT .= "_aws-iot-device-sdk-cpp-v2_googletest"
 
 inherit cmake systemd ptest
 
-# depends on aws-iot-device-sdk-cpp-v2, which is not available on arm (32-bit)
+# not built for arm (32-bit) on master since the SDK moved to aws-lc; untested there
 # nooelint: oelint.vars.specific
 COMPATIBLE_HOST:arm = "null"
 
@@ -67,17 +69,18 @@ EXTRA_OECMAKE += "\
 
 CXXFLAGS += "-Wno-ignored-attributes"
 
-PACKAGECONFIG ??= "dsn dsc ds st fp dd pubsub samples jobs no-buildin-sdk"
+PACKAGECONFIG ??= "dsn dsc ds st fp dd pubsub samples jobs"
 
 # enable PACKAGECONFIG = "no-static" to build shared instead of static, this is the default as -DBUILD_SDK=ON is default,
 # otherwise installing shared libs from this seems wrong. As other programs use different versions of the sdk maybe.
 PACKAGECONFIG[no-static] = "-DBUILD_SHARED_LIBS=ON,-DBUILD_SHARED_LIBS=OFF,,"
 
-# no-buildin-sdk - build against the aws-iot-device-sdk-cpp-v2 recipe (aws-lc based).
-# The bundled SDK (BUILD_SDK=ON) uses its own s2n, which does not build with OpenSSL 4.
-# Earlier versions used the bundled SDK because secure tunneling broke with newer SDKs
-# (https://github.com/aws4embeddedlinux/meta-aws/issues/13012); upstream main adapts
-# the tunneling code to the newer SDK API.
+# no-buildin-sdk - build against the aws-iot-device-sdk-cpp-v2 recipe instead of the
+# bundled SDK. Not the default: device-client links OpenSSL statically, and the SDK
+# recipe uses aws-lc, whose libcrypto exports the same (unprefixed) symbols; with both
+# in one process it crashes at startup. The bundled SDK uses OpenSSL throughout.
+# (Secure tunneling also broke with newer SDKs in the past:
+# https://github.com/aws4embeddedlinux/meta-aws/issues/13012)
 PACKAGECONFIG[no-buildin-sdk] = "-DBUILD_SDK=OFF,-DBUILD_SDK=ON,,"
 
 PACKAGECONFIG[samples] = "-DEXCLUDE_SAMPLES=OFF,-DEXCLUDE_SAMPLES=ON,,"
@@ -95,7 +98,7 @@ FILES:${PN} += "${systemd_system_unitdir}/aws-iot-device-client.service"
 FILES:${PN} += "${sysconfdir}/aws-iot-device-client.json"
 
 RDEPENDS:${PN} = "\
-    aws-iot-device-sdk-cpp-v2 \
+    ${@bb.utils.contains('PACKAGECONFIG', 'no-buildin-sdk', 'aws-iot-device-sdk-cpp-v2', '', d)} \
     openssl \
     "
 
