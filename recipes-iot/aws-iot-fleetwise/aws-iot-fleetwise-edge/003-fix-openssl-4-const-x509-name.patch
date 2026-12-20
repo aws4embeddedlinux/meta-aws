@@ -1,0 +1,28 @@
+From: Greg Breen <gregbree@amazon.com>
+Subject: [PATCH] test: build the certificate name separately for OpenSSL 4
+
+X509_get_subject_name() returns a const X509_NAME in OpenSSL 4, so the
+unit test can no longer modify the subject name in place.
+
+Upstream-Status: Pending
+Signed-off-by: Greg Breen <gregbree@amazon.com>
+---
+--- a/test/unit/IoTFleetWiseEngineTest.cpp
++++ b/test/unit/IoTFleetWiseEngineTest.cpp
+@@ -67,10 +67,12 @@
+     X509_gmtime_adj( X509_get_notAfter( cert.get() ), 60 * 60 * 24 * 365 );
+     X509_set_pubkey( cert.get(), pkey.get() );
+ 
+-    auto name = X509_get_subject_name( cert.get() );
+-    X509_NAME_add_entry_by_txt( name, "C", MBSTRING_ASC, (const unsigned char *)"US", -1, -1, 0 );
+-    X509_NAME_add_entry_by_txt( name, "CN", MBSTRING_ASC, (const unsigned char *)"Dummy", -1, -1, 0 );
+-    X509_set_issuer_name( cert.get(), name );
++    // X509_get_subject_name() returns a const X509_NAME in OpenSSL 4, so build the name separately
++    std::unique_ptr<X509_NAME, decltype( &X509_NAME_free )> name( X509_NAME_new(), X509_NAME_free );
++    X509_NAME_add_entry_by_txt( name.get(), "C", MBSTRING_ASC, (const unsigned char *)"US", -1, -1, 0 );
++    X509_NAME_add_entry_by_txt( name.get(), "CN", MBSTRING_ASC, (const unsigned char *)"Dummy", -1, -1, 0 );
++    X509_set_subject_name( cert.get(), name.get() );
++    X509_set_issuer_name( cert.get(), name.get() );
+ 
+     if ( !X509_sign( cert.get(), pkey.get(), EVP_md5() ) )
+     {
