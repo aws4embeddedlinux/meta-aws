@@ -145,12 +145,18 @@ do_install() {
         # Install Rust rlib for compile-time
         install -d ${D}${libdir}/rustlib/${RUST_HOST_SYS}/lib
         install -m 0644 ${B}/target/${CARGO_TARGET_SUBDIR}/libgg_sdk.rlib ${D}${libdir}/rustlib/${RUST_HOST_SYS}/lib/
-        if [ -f ${B}/target/${CARGO_TARGET_SUBDIR}/deps/libgg_sdk-*.rmeta ]; then
-            install -m 0644 ${B}/target/${CARGO_TARGET_SUBDIR}/deps/libgg_sdk-*.rmeta ${D}${libdir}/rustlib/${RUST_HOST_SYS}/lib/
+        # cargo < 1.9x: deps/ and build/<pkg>-<hash>/out; newer cargo: build/<pkg>/<hash>/out
+        rmeta=$(find ${B}/target/${CARGO_TARGET_SUBDIR}/deps ${B}/target/${CARGO_TARGET_SUBDIR}/build -name 'libgg_sdk-*.rmeta' 2>/dev/null | head -n1)
+        if [ -n "$rmeta" ]; then
+            install -m 0644 "$rmeta" ${D}${libdir}/rustlib/${RUST_HOST_SYS}/lib/
         fi
 
         # Install C static library
-        install -m 0644 ${B}/target/${CARGO_TARGET_SUBDIR}/build/aws-greengrass-component-sdk-*/out/libgg-sdk.a ${D}${libdir}/
+        gglib=$(find ${B}/target/${CARGO_TARGET_SUBDIR}/build -path '*/aws-greengrass-component-sdk*/out/libgg-sdk.a' | head -n1)
+        if [ -z "$gglib" ]; then
+            bbfatal "libgg-sdk.a not found in cargo build output"
+        fi
+        install -m 0644 "$gglib" ${D}${libdir}/
 
         # Install headers
         install -d ${D}${includedir}/gg
