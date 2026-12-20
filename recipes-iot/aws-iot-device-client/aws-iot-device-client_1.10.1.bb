@@ -22,10 +22,14 @@ SRC_URI = "\
     file://001-set-cmake-min-version-for-external-project-sdk-and-src-path.patch \
     "
 
-SRCREV = "7f9547bca3e1a199f2824f4376e1782b082b226f"
+# v1.10.1 does not build against aws-iot-device-sdk-cpp-v2 >= 1.4x (aws-c-io socket
+# API change), and its bundled SDK v1.30.3 does not build with OpenSSL 4. Use upstream
+# main ("Update aws-iot-device-sdk-cpp-v2 to v1.42.0") until there is a newer release.
+PV = "1.10.1+git"
+SRCREV = "2e20e2149673d0bab2ed3880a475cfaff3c53102"
 
 # nooelint: oelint.vars.specific
-SRCREV_aws-iot-device-sdk-cpp-v2 = "74c8b683ebe5b1cbf484f6acaa281f56aaa63948"
+SRCREV_aws-iot-device-sdk-cpp-v2 = "45e6945429bbfa363459829ba54db58a98969bad"
 # must match CMakeLists.txt.awssdk (check is done through failing patch)
 
 # nooelint: oelint.vars.specific
@@ -63,15 +67,17 @@ EXTRA_OECMAKE += "\
 
 CXXFLAGS += "-Wno-ignored-attributes"
 
-PACKAGECONFIG ??= "dsn dsc ds st fp dd pubsub samples jobs"
+PACKAGECONFIG ??= "dsn dsc ds st fp dd pubsub samples jobs no-buildin-sdk"
 
 # enable PACKAGECONFIG = "no-static" to build shared instead of static, this is the default as -DBUILD_SDK=ON is default,
 # otherwise installing shared libs from this seems wrong. As other programs use different versions of the sdk maybe.
 PACKAGECONFIG[no-static] = "-DBUILD_SHARED_LIBS=ON,-DBUILD_SHARED_LIBS=OFF,,"
 
-# no-buildin-sdk - seems that secure tunneling is broken with newer versions of aws-iot-device-sdk-cpp-v2
-# (https://github.com/aws4embeddedlinux/meta-aws/issues/13012)
-# thus not using separate sdk should be the default
+# no-buildin-sdk - build against the aws-iot-device-sdk-cpp-v2 recipe (aws-lc based).
+# The bundled SDK (BUILD_SDK=ON) uses its own s2n, which does not build with OpenSSL 4.
+# Earlier versions used the bundled SDK because secure tunneling broke with newer SDKs
+# (https://github.com/aws4embeddedlinux/meta-aws/issues/13012); upstream main adapts
+# the tunneling code to the newer SDK API.
 PACKAGECONFIG[no-buildin-sdk] = "-DBUILD_SDK=OFF,-DBUILD_SDK=ON,,"
 
 PACKAGECONFIG[samples] = "-DEXCLUDE_SAMPLES=OFF,-DEXCLUDE_SAMPLES=ON,,"
