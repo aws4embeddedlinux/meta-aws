@@ -29,6 +29,10 @@ SRCREV = "15e20f306615f2800ea56eebe66898c2911383c6"
 
 inherit cmake systemd ptest pkgconfig
 
+# depends on aws-sdk-cpp, which is not available on arm (32-bit)
+# nooelint: oelint.vars.specific
+COMPATIBLE_HOST:arm = "null"
+
 FILES:${PN} += "${systemd_system_unitdir}"
 
 PACKAGECONFIG ?= "\

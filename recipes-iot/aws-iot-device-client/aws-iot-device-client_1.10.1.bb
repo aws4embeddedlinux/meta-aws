@@ -37,6 +37,10 @@ SRCREV_FORMAT .= "_aws-iot-device-sdk-cpp-v2_googletest"
 
 inherit cmake systemd ptest
 
+# depends on aws-iot-device-sdk-cpp-v2, which is not available on arm (32-bit)
+# nooelint: oelint.vars.specific
+COMPATIBLE_HOST:arm = "null"
+
 do_install() {
   install -d ${D}${base_sbindir}
   install -d ${D}${sysconfdir}
