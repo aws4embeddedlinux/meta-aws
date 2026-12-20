@@ -12,6 +12,10 @@ SRCREV = "2f05848eb28b402962e81592c81a231900aa6598"
 
 inherit setuptools3 ptest
 
+# depends on aws-crt-python, which is not available on arm (32-bit)
+# nooelint: oelint.vars.specific
+COMPATIBLE_HOST:arm = "null"
+
 BRANCH ?= "main"
 
 RDEPENDS:${PN} += "aws-crt-python python3-json"

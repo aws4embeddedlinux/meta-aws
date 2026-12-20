@@ -39,6 +39,10 @@ UPSTREAM_CHECK_GITTAGREGEX = "(?P<pver>2\.\d+(\.\d+)+)"
 
 inherit python_pep517 python3native python3-dir setuptools3-base ptest
 
+# depends on aws-crt-python, which is not available on arm (32-bit)
+# nooelint: oelint.vars.specific
+COMPATIBLE_HOST:arm = "null"
+
 export CRYPTOGRAPHY_OPENSSL_NO_LEGACY = "true"
 
 # this package also contains aws help
