@@ -1,4 +1,7 @@
 # the meta-aws project
+
+> **This branch is no longer maintained.** Yocto Project 5.3 (whinlatter) reached end of life in May 2026, and meta-aws no longer updates it. Please move to a supported branch: see the [supported Yocto Project releases](https://github.com/aws4embeddedlinux/meta-aws#supported-yocto-project-releases).
+
 <table border="0" rules="none">
 <tr border="0">
 <td width="150" height="150"><img alt="Yocto Project Platinum Member"
