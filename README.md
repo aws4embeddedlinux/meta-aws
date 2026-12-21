@@ -1,4 +1,7 @@
 # the meta-aws project
+
+> **This branch is no longer maintained.** Yocto Project 4.0 (kirkstone) reached end of life in April 2026, and this is the final kirkstone release of meta-aws. Please move to a supported branch: see the [supported Yocto Project releases](https://github.com/aws4embeddedlinux/meta-aws#supported-yocto-project-releases).
+
 <table border="0" rules="none">
 <tr border="0">
 <td width="150" height="150"><img alt="Yocto Project Platinum Member"
