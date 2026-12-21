@@ -8,8 +8,8 @@
                         "uri": "https://git.openembedded.org/bitbake"
                     }
                 },
-                "branch": "master",
-                "rev": "master"
+                "branch": "2.16",
+                "rev": "2.16"
             },
             "path": "bitbake"
         },
