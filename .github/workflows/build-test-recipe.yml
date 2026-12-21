@@ -316,10 +316,11 @@ jobs:
              fi
              echo BB_SIGNATURE_HANDLER = \"OEEquivHash\" >> conf/local.conf
              echo BB_HASHSERVE_DB_DIR = \"/tmp/hashserv-db\" >> conf/local.conf
+             # Shared EFS caches. Set in local.conf, not the environment: a bitbake
+             # server left running by bitbake-setup ignores environment changes.
+             echo SSTATE_DIR = \"/sstate-cache\" >> conf/local.conf
+             echo DL_DIR = \"/downloads\" >> conf/local.conf
              cat conf/local.conf
-             export SSTATE_DIR=/sstate-cache
-             export DL_DIR=/downloads
-             export BB_ENV_PASSTHROUGH_ADDITIONS="$BB_ENV_PASSTHROUGH_ADDITIONS SSTATE_DIR DL_DIR"
              bitbake $RECIPES -k | tee -a ${{ matrix.machine }}-build.log'
            set -e
            echo RECIPES to build: $RECIPES
@@ -358,9 +359,6 @@ jobs:
              fi
              echo BB_SIGNATURE_HANDLER = \"OEEquivHash\" >> conf/local.conf
              echo BB_HASHSERVE_DB_DIR = \"/tmp/hashserv-db\" >> conf/local.conf
-             export SSTATE_DIR=/sstate-cache
-             export DL_DIR=/downloads
-             export BB_ENV_PASSTHROUGH_ADDITIONS="$BB_ENV_PASSTHROUGH_ADDITIONS SSTATE_DIR DL_DIR"
              bitbake core-image-minimal
              bitbake core-image-minimal -f -c testimage
              resulttool report tmp/log/oeqa/testresults.json | tee -a ${{ matrix.machine }}-resulttool_report.txt'
