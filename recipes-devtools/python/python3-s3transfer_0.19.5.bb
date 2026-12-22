@@ -11,7 +11,7 @@ SRC_URI = "\
     file://run-ptest \
     file://python_dependency_test.py \
     "
-SRCREV = "467a75265eca43937a760c2c169488954df44246"
+SRCREV = "d3d183e20be31794257d63b27ed06c56c8899a14"
 
 S = "${WORKDIR}/git"
 
