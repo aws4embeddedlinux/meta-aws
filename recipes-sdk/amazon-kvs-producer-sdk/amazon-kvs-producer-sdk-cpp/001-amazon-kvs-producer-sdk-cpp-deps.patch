@@ -3,28 +3,22 @@ From: rpcme <rich@richelberger.com>
 Date: Sun, 16 Jan 2022 06:00:06 -0500
 Subject: [PATCH] add support for amazon kvs producer sdk cpp
 
+Only fetch and build the KVS Producer C SDK when BUILD_DEPENDENCIES is
+set; otherwise use the one provided by amazon-kvs-producer-sdk-c.
+
 Upstream-Status: Submitted [author]
 ---
- CMakeLists.txt | 2 ++
- 1 file changed, 2 insertions(+)
+ CMakeLists.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
 
-diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 0392468..7a561fb 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -95,6 +95,7 @@ set(BUILD_COMMON_LWS
- set(BUILD_COMMON_CURL
-     TRUE
-     CACHE BOOL "Build ProducerC with CURL Support" FORCE)
-+if(BUILD_DEPENDENCIES)
- set(DEPENDENCY_DOWNLOAD_PATH ${CMAKE_CURRENT_SOURCE_DIR}/dependency)
- if(NOT EXISTS ${DEPENDENCY_DOWNLOAD_PATH})
-   file(MAKE_DIRECTORY ${DEPENDENCY_DOWNLOAD_PATH})
-@@ -102,6 +103,7 @@ endif()
- 
- fetch_repo(kvscproducer)
- add_subdirectory(${DEPENDENCY_DOWNLOAD_PATH}/libkvscproducer/kvscproducer-src EXCLUDE_FROM_ALL)
-+endif()
- ############# find dependent libraries ############
- 
- find_package(Threads)
+@@ -110,7 +110,7 @@
+     set(LOCAL_KVSPIC_PATH ${LOCAL_KVSPIC_PATH} CACHE PATH "" FORCE)
+   endif()
+   add_subdirectory(${LOCAL_KVSC_PATH} ${CMAKE_CURRENT_BINARY_DIR}/kvscproducer-build EXCLUDE_FROM_ALL)
+-else()
++elseif(BUILD_DEPENDENCIES)
+   set(DEPENDENCY_DOWNLOAD_PATH ${CMAKE_CURRENT_SOURCE_DIR}/dependency)
+   if(NOT EXISTS ${DEPENDENCY_DOWNLOAD_PATH})
+     file(MAKE_DIRECTORY ${DEPENDENCY_DOWNLOAD_PATH})
