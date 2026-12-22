@@ -21,7 +21,7 @@ SRC_URI = "\
     file://run-ptest \
     "
 
-SRCREV = "bce022f4195c290175b70e925e08a458221608f0"
+SRCREV = "a2b91239cc587b818c4d44b6a369410be27350f1"
 UPSTREAM_CHECK_GITTAGREGEX = "v(?P<pver>.*)"
 
 inherit cmake ptest pkgconfig
