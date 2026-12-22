@@ -8,7 +8,7 @@ SRC_URI = "\
         git://github.com/aws/aws-iot-device-sdk-python-v2.git;protocol=https;branch=${BRANCH} \
         file://run-ptest\
         "
-SRCREV = "2f05848eb28b402962e81592c81a231900aa6598"
+SRCREV = "a3b56a2ef7d867c737725ae116a429425e6795a8"
 
 S = "${WORKDIR}/git"
 
