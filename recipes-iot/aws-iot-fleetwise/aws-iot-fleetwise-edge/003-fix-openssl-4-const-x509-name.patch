@@ -1,4 +1,6 @@
+From 998c2620e0920e47b1e29b6cd1085fad50277d4c Mon Sep 17 00:00:00 2001
 From: Greg Breen <gregbree@amazon.com>
+Date: Tue, 22 Dec 2026 09:03:11 +0000
 Subject: [PATCH] test: build the certificate name separately for OpenSSL 4
 
 X509_get_subject_name() returns a const X509_NAME in OpenSSL 4, so the
@@ -7,9 +9,14 @@ unit test can no longer modify the subject name in place.
 Upstream-Status: Pending
 Signed-off-by: Greg Breen <gregbree@amazon.com>
 ---
+ test/unit/IoTFleetWiseEngineTest.cpp | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/test/unit/IoTFleetWiseEngineTest.cpp b/test/unit/IoTFleetWiseEngineTest.cpp
+index 99eb312..750e0b7 100644
 --- a/test/unit/IoTFleetWiseEngineTest.cpp
 +++ b/test/unit/IoTFleetWiseEngineTest.cpp
-@@ -67,10 +67,12 @@
+@@ -67,10 +67,12 @@ makeCert( std::string &keyPem, std::string &certPem )
      X509_gmtime_adj( X509_get_notAfter( cert.get() ), 60 * 60 * 24 * 365 );
      X509_set_pubkey( cert.get(), pkey.get() );
  
