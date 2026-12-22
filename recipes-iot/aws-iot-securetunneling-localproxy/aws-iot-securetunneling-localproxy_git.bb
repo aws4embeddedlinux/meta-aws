@@ -21,7 +21,7 @@ SRC_URI = "\
     git://git@github.com/aws-samples/aws-iot-securetunneling-localproxy.git;branch=${BRANCH};protocol=https \
     file://run-ptest \
     "
-SRCREV = "5e599cabfc4195dd39a8acab5ad843fbbd4faf70"
+SRCREV = "8bf8ed6a2c65cf455ccae01389bffcb3f75d623f"
 
 UPSTREAM_CHECK_COMMITS = True
 
