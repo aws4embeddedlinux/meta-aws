@@ -8,6 +8,38 @@
 #
 # --- LICENSE
 # +++ LICENSE
+# @@ -84,6 +84,18 @@
+#  
+#  ```
+#  Copyright (c) The mldsa-native project authors.
+# +SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+# +```
+# +
+# +================================================================================
+# +slhdsa-c
+# +================================================================================
+# +
+# +The SLH-DSA implementation in crypto/fipsmodule/slh_dsa is a port of the
+# +slhdsa-c project, which is licensed under Apache License 2.0 or MIT or ISC.
+# +
+# +```
+# +Copyright (c) The slhdsa-c project authors.
+#  SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+#  ```
+#  
+# 
+#
+
+# FIXME: the LIC_FILES_CHKSUM values have been updated by 'devtool upgrade'.
+# The following is the difference between the old and the new license text.
+# Please update the LICENSE value if needed, and summarize the changes in
+# the commit message via 'License-Update:' tag.
+# (example: 'License-Update: copyright years updated.')
+#
+# The changes:
+#
+# --- LICENSE
+# +++ LICENSE
 # @@ -1,530 +1,316 @@
 # -AWS Lib Crypto is a fork of BoringSSL, which is itself a fork of OpenSSL. New
 # -files from AWS-LC are made available under the Apache-2.0 license OR the ISC
@@ -868,7 +900,7 @@ DESCRIPTION = "AWS-LC is a general-purpose cryptographic library maintained by t
 HOMEPAGE = "https://github.com/awslabs/aws-lc"
 
 LICENSE = "Apache-2.0"
-LIC_FILES_CHKSUM = "file://LICENSE;md5=96c90f21fa998181eaa06d3db7ee9faa"
+LIC_FILES_CHKSUM = "file://LICENSE;md5=b58b83bc75a25020526fc275c80fc77f"
 
 PROVIDES += "aws/lc"
 
@@ -878,7 +910,7 @@ SRC_URI = "\
     git://github.com/awslabs/aws-lc.git;protocol=https;branch=${BRANCH} \
     file://run-ptest \
     "
-SRCREV = "3fe7e081e62131b6776f0d923312b5e6756907ce"
+SRCREV = "99ba05918ab9a80159d7404f8aefc2c21fb668ed"
 UPSTREAM_CHECK_GITTAGREGEX = "v(?P<pver>.*)"
 
 # nooelint: oelint.vars.specific
