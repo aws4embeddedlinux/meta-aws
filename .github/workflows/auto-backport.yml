@@ -33,60 +33,78 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 jobs:
   check:
-    name: Find merged PR
-    if: github.event_name == 'push'
+    name: Find merged PRs
     runs-on: ubuntu-22.04
     permissions:
       contents: read
       pull-requests: read
     outputs:
-      backport: ${{ steps.pr.outputs.backport }}
-      number: ${{ steps.pr.outputs.number }}
+      commits: ${{ steps.prs.outputs.commits }}
+      count: ${{ steps.prs.outputs.count }}
     steps:
-      - name: Find merged PR and check its labels
-        id: pr
+      # A push can contain several merged PRs (the merge queue merges up to
+      # 10 at once). List every commit in the push and keep those whose
+      # merged PR is labelled version-upgrade or auto-backport.
+      # For workflow_dispatch: one entry, the inputs are used instead.
+      - name: Find merged PRs and check their labels
+        id: prs
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
         run: |
-          PR=""
-          for attempt in 1 2 3 4 5 6; do
-            PR=$(gh api "repos/$REPO/commits/$SHA/pulls" \
-              --jq '[.[] | select(.merged_at != null)][0] // empty')
-            [ -n "$PR" ] && break
-            sleep 10
-          done
-          if [ -z "$PR" ]; then
-            echo "No merged PR found for $SHA. Skipping backport."
-            echo "backport=false" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo 'commits=[{"sha":"","pr":""}]' >> "$GITHUB_OUTPUT"
+            echo "count=1" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          NUMBER=$(echo "$PR" | jq -r '.number')
-          LABELS=$(echo "$PR" | jq -r '.labels[].name')
-          echo "PR #$NUMBER labels: $(echo $LABELS)"
-          echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
-          if echo "$LABELS" | grep -qxE 'version-upgrade|auto-backport'; then
-            echo "backport=true" >> "$GITHUB_OUTPUT"
+          if [ -z "$BEFORE" ] || echo "$BEFORE" | grep -qx '0*'; then
+            SHAS="$AFTER"
           else
-            echo "PR #$NUMBER is not labelled for backport. Skipping."
-            echo "backport=false" >> "$GITHUB_OUTPUT"
+            SHAS=$(gh api "repos/$REPO/compare/$BEFORE...$AFTER" --jq '.commits[].sha')
           fi
+          LIST='[]'
+          for SHA in $SHAS; do
+            PR=""
+            for attempt in 1 2 3 4 5 6; do
+              PR=$(gh api "repos/$REPO/commits/$SHA/pulls" \
+                --jq '[.[] | select(.merged_at != null)][0] // empty')
+              [ -n "$PR" ] && break
+              sleep 10
+            done
+            if [ -z "$PR" ]; then
+              echo "$SHA: no merged PR found. Skipping."
+              continue
+            fi
+            NUMBER=$(echo "$PR" | jq -r '.number')
+            LABELS=$(echo "$PR" | jq -r '.labels[].name')
+            if echo "$LABELS" | grep -qxE 'version-upgrade|auto-backport'; then
+              echo "$SHA: PR #$NUMBER, labelled for backport."
+              LIST=$(echo "$LIST" | jq -c --arg sha "$SHA" --arg pr "$NUMBER" '. + [{sha: $sha, pr: $pr}]')
+            else
+              echo "$SHA: PR #$NUMBER is not labelled for backport. Skipping."
+            fi
+          done
+          echo "commits=$LIST" >> "$GITHUB_OUTPUT"
+          echo "count=$(echo "$LIST" | jq length)" >> "$GITHUB_OUTPUT"
 
   backport:
-    name: Backport to release branches
+    name: Backport ${{ matrix.sha }}
     needs: check
+    if: needs.check.outputs.count != '0'
     runs-on: ubuntu-22.04
-    # For push: only run when the merged PR is labelled for backport.
-    # For workflow_dispatch: always run. check is skipped, and !cancelled()
-    # stops that skip from also skipping this job.
-    if: |
-      !cancelled() &&
-      (github.event_name == 'workflow_dispatch' ||
-       needs.check.outputs.backport == 'true')
+    strategy:
+      # One commit at a time, in merge order; one failure doesn't stop the rest.
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.check.outputs.commits) }}
     steps:
       - name: Checkout meta-aws
         uses: actions/checkout@v4
@@ -123,7 +141,7 @@ jobs:
           INPUT_SRCREV: ${{ inputs.srcrev }}
           INPUT_SHA256SUMS: ${{ inputs.sha256sums }}
           INPUT_TARGET_BRANCHES: ${{ inputs.target_branches }}
-          MERGE_SHA: ${{ github.sha }}
+          MERGE_SHA: ${{ matrix.sha }}
         run: |
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             echo "Using workflow_dispatch inputs"
@@ -135,8 +153,9 @@ jobs:
             echo "skip=false" >> $GITHUB_OUTPUT
           else
             echo "Parsing merge commit: $MERGE_SHA"
-            OUTPUT=$(backporter parse-commit --commit "$MERGE_SHA" --layer-path .)
-            if [ $? -ne 0 ] || [ -z "$OUTPUT" ]; then
+            # parse-commit exits non-zero for commits that are not upgrades
+            OUTPUT=$(backporter parse-commit --commit "$MERGE_SHA" --layer-path .) || OUTPUT=""
+            if [ -z "$OUTPUT" ]; then
               echo "Could not parse upgrade info from commit. Skipping backport."
               echo "skip=true" >> $GITHUB_OUTPUT
               exit 0
@@ -145,7 +164,8 @@ jobs:
             echo "recipe=$(echo "$OUTPUT" | jq -r '.recipe')" >> $GITHUB_OUTPUT
             echo "version=$(echo "$OUTPUT" | jq -r '.version')" >> $GITHUB_OUTPUT
             echo "srcrev=$(echo "$OUTPUT" | jq -r '.srcrev // empty')" >> $GITHUB_OUTPUT
-            SHA256=$(echo "$OUTPUT" | jq -r '.sha256sums // empty')
+            # -c: $GITHUB_OUTPUT needs the JSON object on one line
+            SHA256=$(echo "$OUTPUT" | jq -c '.sha256sums // empty')
             if [ "$SHA256" != "" ] && [ "$SHA256" != "null" ]; then
               echo "sha256sums=$SHA256" >> $GITHUB_OUTPUT
             else
@@ -164,7 +184,7 @@ jobs:
           SRCREV: ${{ steps.params.outputs.srcrev }}
           SHA256SUMS: ${{ steps.params.outputs.sha256sums }}
           TARGET_BRANCHES: ${{ steps.params.outputs.target_branches }}
-          PR_NUMBER: ${{ needs.check.outputs.number }}
+          PR_NUMBER: ${{ matrix.pr }}
         run: |
           echo "Recipe: $RECIPE"
           echo "Version: $VERSION"
@@ -172,6 +192,7 @@ jobs:
           echo "SHA256SUMS: $SHA256SUMS"
           echo "Target branches: $TARGET_BRANCHES"
 
+          FAILED=""
           for branch in $TARGET_BRANCHES; do
             echo ""
             echo "========================================="
@@ -189,13 +210,14 @@ jobs:
                 CMD="$CMD --sha256sum $key=$value"
               done < <(echo "$SHA256SUMS" | jq -r 'to_entries[] | "\(.key)=\(.value)"')
             else
-              echo "ERROR: No SRCREV or sha256sums found. Skipping $branch."
+              echo "ERROR: No SRCREV or sha256sums found for $branch."
+              FAILED="$FAILED $branch"
               continue
             fi
 
             # Run the backporter
-            OUTPUT=$(eval $CMD 2>&1)
-            EXIT_CODE=$?
+            EXIT_CODE=0
+            OUTPUT=$(eval $CMD 2>&1) || EXIT_CODE=$?
             echo "$OUTPUT"
 
             # Check if it was a skip (exit 0 but no branch created) or success
@@ -207,6 +229,7 @@ jobs:
 
             if [ $EXIT_CODE -ne 0 ]; then
               echo "ERROR: Backporter failed for $branch. Continuing."
+              FAILED="$FAILED $branch"
               git checkout master-next 2>/dev/null || true
               continue
             fi
@@ -233,7 +256,12 @@ jobs:
             Recipe: \`$RECIPE\`
             Version: \`$VERSION\`" \
               --label "version-upgrade" || {
-                echo "PR creation failed (may already exist). Continuing."
+                if gh pr view "$BACKPORT_BRANCH" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+                  echo "PR already exists. Continuing."
+                else
+                  echo "ERROR: PR creation failed for $branch."
+                  FAILED="$FAILED $branch"
+                fi
               }
 
             # Return to master-next for the next iteration
@@ -241,4 +269,35 @@ jobs:
           done
 
           echo ""
+          if [ -n "$FAILED" ]; then
+            echo "### Backport of $RECIPE $VERSION failed for:$FAILED" >> "$GITHUB_STEP_SUMMARY"
+            echo "Backport failed for:$FAILED"
+            exit 1
+          fi
           echo "Backport complete."
+
+  report:
+    name: Report failure
+    needs: [check, backport]
+    if: failure() && github.event_name == 'push'
+    runs-on: ubuntu-22.04
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE="auto-backport is failing"
+          NUMBER=$(gh issue list --repo "$REPO" --state open --search "\"$TITLE\" in:title" \
+            --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number" | head -1)
+          if [ -n "$NUMBER" ]; then
+            gh issue comment "$NUMBER" --repo "$REPO" --body "Failed again: $URL"
+          else
+            gh issue create --repo "$REPO" --title "$TITLE" \
+              --body "An auto-backport run failed: $URL
+
+          Close this issue once the failed backports are done (by hand if needed)."
+          fi
