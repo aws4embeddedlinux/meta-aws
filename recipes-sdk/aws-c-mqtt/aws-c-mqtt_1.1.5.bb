@@ -23,7 +23,7 @@ SRC_URI = "\
     file://run-ptest \
     "
 
-SRCREV = "f510465775dcce35be8a5cea1aec26893b8c975a"
+SRCREV = "0b1f41859071c8908bae18dd1090066f4bc10e5f"
 
 inherit cmake ptest
 # nooelint: oelint.vars.specific
