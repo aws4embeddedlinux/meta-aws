@@ -92,16 +92,15 @@ PACKAGECONFIG[fleetprovisioning] = ",,greengrass-plugin-fleetprovisioning,greeng
 PACKAGECONFIG[pkcs11] = ",,greengrass-plugin-pkcs11,greengrass-plugin-pkcs11"
 
 SRC_URI = "\
-    git://github.com/aws-greengrass/aws-greengrass-nucleus.git;protocol=https;nobranch=1;name=greengrass \
-    file://001-service-time-wait.patch \
+    git://github.com/aws-greengrass/aws-greengrass-nucleus.git;protocol=https;nobranch=1;tag=v${PV};name=greengrass \
     file://002-fix-service-exec-and-docker.patch \
     file://greengrassv2-init.yaml \
     file://run-ptest \
     file://config.yaml.template \
     "
 
-# Pin to specific version tag
-SRCREV_greengrass = "v${PV}"
+# Commit of tag v${PV} (bitbake checks that the tag points to it)
+SRCREV_greengrass = "48ddc8e0ae0c3226c23e66b4eb86a79d8707182c"
 
 UPSTREAM_CHECK_REGEX ?= "releases/tag/v?(?P<pver>\d+(\.\d+)+)"
 
