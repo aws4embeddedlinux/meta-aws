@@ -37,7 +37,7 @@ SRC_URI = "\
     file://run-ptest \
     "
 
-SRCREV = "f13db5070deb0a20e892dcc561026a0708c32c88"
+SRCREV = "d6581270943532a21dcf55fef288325739c801c8"
 UPSTREAM_CHECK_GITTAGREGEX = "v(?P<pver>.*)"
 
 S = "${WORKDIR}/git"
