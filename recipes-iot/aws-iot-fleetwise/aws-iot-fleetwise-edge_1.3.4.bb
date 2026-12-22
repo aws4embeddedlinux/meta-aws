@@ -21,6 +21,7 @@ SRC_URI = "\
     git://github.com/aws/aws-iot-fleetwise-edge.git;protocol=https;branch=main \
     file://001-remove-cxx-standard.patch \
     file://002-fix-abseil-linking.patch \
+    file://003-fix-openssl-4-const-x509-name.patch \
     file://ptest_result.py \
     file://run-ptest \
     "
@@ -28,6 +29,10 @@ SRC_URI = "\
 SRCREV = "15e20f306615f2800ea56eebe66898c2911383c6"
 
 inherit cmake systemd ptest pkgconfig
+
+# depends on aws-sdk-cpp, which is not available on arm (32-bit)
+# nooelint: oelint.vars.specific
+COMPATIBLE_HOST:arm = "null"
 
 FILES:${PN} += "${systemd_system_unitdir}"
 
@@ -40,11 +45,15 @@ PACKAGECONFIG:append:x86-64 = " ${@bb.utils.contains('PTEST_ENABLED', '1', 'sani
 PACKAGECONFIG[pulseaudio] = "-DPULSEAUDIO=TRUE, -DPULSEAUDIO=FALSE, pulseaudio"
 
 # CMAKE_CROSSCOMPILING=OFF will enable build of unit tests
-PACKAGECONFIG[with-tests] = "-DBUILD_TESTING=ON,-DBUILD_TESTING=OFF, googlebenchmark"
+PACKAGECONFIG[with-tests] = "-DBUILD_TESTING=ON,-DBUILD_TESTING=OFF, googlebenchmark googletest"
 
 RDEPENDS:${PN} = "protobuf"
 
 EXTRA_OECMAKE += "-DFWE_AWS_SDK_SHARED_LIBS=ON"
+
+# 001-remove-cxx-standard.patch drops upstream's C++14; pin C++17 because the code
+# relies on C++17 aggregate rules and GCC 16 defaults to C++20
+EXTRA_OECMAKE += "-DCMAKE_CXX_STANDARD=17"
 
 EXTRA_OECMAKE:append = " -DCMAKE_BUILD_TYPE=RelWithDebInfo"
 

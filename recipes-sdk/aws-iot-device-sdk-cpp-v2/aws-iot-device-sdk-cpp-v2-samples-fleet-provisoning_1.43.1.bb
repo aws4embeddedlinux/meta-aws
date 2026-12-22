@@ -1,6 +1,10 @@
 # nooelint: oelint.file.underscores
 require aws-iot-device-sdk-cpp-v2-samples.inc
 
+# set here rather than in the .inc so the CI recipe filter sees it
+# nooelint: oelint.vars.specific
+COMPATIBLE_HOST:arm = "null"
+
 S = "${UNPACKDIR}/${BP}/samples/service_clients/fleet_provisioning/provision-basic"
 
 SRC_URI:append = " \

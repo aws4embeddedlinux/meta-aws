@@ -252,6 +252,15 @@ jobs:
             echo "Excluded aws-cli (v1) due to conflict with aws-cli-v2"
           fi
 
+          # Corretto JDKs declare RCONFLICTS with each other on x86-64 only (see their
+          # recipes), so on qemux86-64 keep only corretto-11-bin (maven and greengrass-bin
+          # pull in java-11, so any other corretto version conflicts in the image).
+          if [ "${{ matrix.machine }}" = "qemux86-64" ] && echo "$RECIPES" | tr ' ' '\n' | grep -q '^corretto-[0-9]*-bin$'; then
+            RECIPES=$(echo "$RECIPES" | tr ' ' '\n' | grep -v '^corretto-[0-9]*-bin$' | tr '\n' ' ')
+            RECIPES="$RECIPES corretto-11-bin"
+            echo "Kept only corretto-11-bin on qemux86-64 (corretto versions conflict on x86-64)"
+          fi
+
           # Handle RCONFLICTS: aws-iot-device-sdk-cpp-v2 conflicts with aws-c-iot (see #15582)
           # The SDK bundles its own aws-c-iot when build-deps is enabled
           if echo "$RECIPES" | grep -qw "aws-iot-device-sdk-cpp-v2" && echo "$RECIPES" | grep -qw "aws-c-iot"; then
@@ -285,7 +294,7 @@ jobs:
            sudo RECIPES="$RECIPES" BUILD_DIR="$BUILD_DIR" -u yoctouser bash -c '
              cd  ${{ github.workspace }}
              source ${BUILD_DIR}/build/init-build-env
-             echo QEMU_USE_KVM = \"\" >> conf/local.conf
+             echo QEMU_USE_KVM = False >> conf/local.conf
              # set to max for arm32
              echo QB_MEM:arm = \"-m 3G\" >> conf/local.conf
              echo QB_MEM = \"-m 8G\" >> conf/local.conf
@@ -307,10 +316,11 @@ jobs:
              fi
              echo BB_SIGNATURE_HANDLER = \"OEEquivHash\" >> conf/local.conf
              echo BB_HASHSERVE_DB_DIR = \"/tmp/hashserv-db\" >> conf/local.conf
+             # Shared EFS caches. Set in local.conf, not the environment: a bitbake
+             # server left running by bitbake-setup ignores environment changes.
+             echo SSTATE_DIR = \"/sstate-cache\" >> conf/local.conf
+             echo DL_DIR = \"/downloads\" >> conf/local.conf
              cat conf/local.conf
-             export SSTATE_DIR=/sstate-cache
-             export DL_DIR=/downloads
-             export BB_ENV_PASSTHROUGH_ADDITIONS="$BB_ENV_PASSTHROUGH_ADDITIONS SSTATE_DIR DL_DIR"
              bitbake $RECIPES -k | tee -a ${{ matrix.machine }}-build.log'
            set -e
            echo RECIPES to build: $RECIPES
@@ -349,9 +359,6 @@ jobs:
              fi
              echo BB_SIGNATURE_HANDLER = \"OEEquivHash\" >> conf/local.conf
              echo BB_HASHSERVE_DB_DIR = \"/tmp/hashserv-db\" >> conf/local.conf
-             export SSTATE_DIR=/sstate-cache
-             export DL_DIR=/downloads
-             export BB_ENV_PASSTHROUGH_ADDITIONS="$BB_ENV_PASSTHROUGH_ADDITIONS SSTATE_DIR DL_DIR"
              bitbake core-image-minimal
              bitbake core-image-minimal -f -c testimage
              resulttool report tmp/log/oeqa/testresults.json | tee -a ${{ matrix.machine }}-resulttool_report.txt'

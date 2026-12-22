@@ -96,4 +96,4 @@ python do_update_other_arch_checksum() {
         f.write(content)
 }
 addtask do_update_other_arch_checksum
-do_update_other_arch_checksum[network] = "1"
+do_update_other_arch_checksum[network] = True

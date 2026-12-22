@@ -1,4 +1,4 @@
-# oelint-disable: oelint.bbclass.underscores
+# nooelint: oelint.bbclass.underscores
 # Common installation logic for AWS Greengrass (V2 Java / bin) plugins
 # Requires:
 #   PLUGIN_SRC_NAME  - JAR filename in ${UNPACKDIR}
@@ -28,7 +28,7 @@ do_deploy() {
         cp "${UNPACKDIR}/config.yaml.template" "${DEPLOYDIR}/${GG_CONFIG_FRAGMENT_DIR}/${PLUGIN_NAME}.yaml"
     fi
 }
-addtask deploy after do_install before do_populate_sysroot
+addtask deploy after do_install before do_build
 
 do_deploy[cleandirs] += "${DEPLOYDIR}/${GG_CONFIG_FRAGMENT_DIR}"
 

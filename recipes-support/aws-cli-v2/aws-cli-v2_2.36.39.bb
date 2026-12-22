@@ -39,6 +39,10 @@ UPSTREAM_CHECK_GITTAGREGEX = "(?P<pver>2\.\d+(\.\d+)+)"
 
 inherit python_pep517 python3native python3-dir setuptools3-base ptest
 
+# depends on aws-crt-python, which is not available on arm (32-bit)
+# nooelint: oelint.vars.specific
+COMPATIBLE_HOST:arm = "null"
+
 export CRYPTOGRAPHY_OPENSSL_NO_LEGACY = "true"
 
 # this package also contains aws help
@@ -113,4 +117,7 @@ RDEPENDS:${PN}-examples += "\
 
 RRECOMMENDS:${PN} = "${PN}-examples"
 
-RCONFLICTS:${PN} = "awscli"
+# aws-cli-v2 and aws-cli (v1) install the same files and both provide the "aws" command
+RPROVIDES:${PN} = "aws-cli"
+RCONFLICTS:${PN} = "aws-cli"
+RREPLACES:${PN} = "aws-cli"

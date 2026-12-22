@@ -23,7 +23,7 @@ SRC_URI = "\
     "
 SRCREV = "5e599cabfc4195dd39a8acab5ad843fbbd4faf70"
 
-UPSTREAM_CHECK_COMMITS = "1"
+UPSTREAM_CHECK_COMMITS = True
 
 inherit cmake ptest pkgconfig
 
@@ -79,3 +79,7 @@ LDFLAGS += "-Wl,--copy-dt-needed-entries"
 # Use -std=c++20 for fixing
 # error: #warning "<ciso646> is deprecated in C++17, use <version> to detect implementation-specific macros" [-Werror=cpp]
 CXXFLAGS += "-std=c++20 -Wno-error=attributes -Wno-error=deprecated"
+
+# protobuf (OE master) marks MessageLite::SerializeToArray() [[nodiscard]];
+# upstream ignores its return value and builds with -Werror
+CXXFLAGS += "-Wno-error=unused-result"
