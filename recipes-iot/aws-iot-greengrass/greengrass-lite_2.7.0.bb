@@ -47,7 +47,10 @@ SRC_URI = "\
     ${@bb.utils.contains('PACKAGECONFIG','fleetprovisioning','file://ggl.aws.greengrass.TokenExchangeService.service.d-fleet-provisioning.conf','',d)} \
 "
 
-SRCREV_ggl = "283b286c4e3e8eb8060c0be3cc2f4d74c029ff5a"
+SRCREV_ggl = "8552acf7b23f4be953386a59804ce188e8c6d9a9"
+
+# Only vX.Y.Z tags are releases (the repo also has old date tags such as 2024-11-26)
+UPSTREAM_CHECK_GITTAGREGEX = "v(?P<pver>\d+(\.\d+)+)"
 
 # must match fc_deps.json
 
@@ -56,7 +59,7 @@ SRCREV_mqtt = "bda794aa54785aa96224f19e37d2e19e66bcd7ab"
 # nooelint: oelint.vars.specific
 SRCREV_sigv4 = "v1.3.1"
 # nooelint: oelint.vars.specific
-SRCREV_sdk = "v1.0.4"
+SRCREV_sdk = "cdb3a2871d6a3db7f67444ff9f4c05da38d6f2d9"
 # nooelint: oelint.vars.specific
 SRCREV_unity = "cbcd08fa7de711053a3deec6339ee89cad5d2697"
 
