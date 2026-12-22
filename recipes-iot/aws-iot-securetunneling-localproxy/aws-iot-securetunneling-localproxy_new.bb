@@ -24,7 +24,7 @@ SRC_URI = "\
     file://0005-fix-boost-system-header-only.patch \
     file://run-ptest \
     "
-SRCREV = "11995d0fd70edf33d01f9706ae48d2036eb92359"
+SRCREV = "8bf8ed6a2c65cf455ccae01389bffcb3f75d623f"
 
 S = "${WORKDIR}/git"
 
