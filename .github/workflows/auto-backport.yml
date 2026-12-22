@@ -22,28 +22,71 @@ on:
       target_branches:
         description: 'Space-separated target branches'
         required: false
-        default: 'scarthgap-next whinlatter-next wrynose-next'
+        default: 'scarthgap-next wrynose-next'
         type: string
-  pull_request_target:
+  # Runs when a PR is merged into master-next. pull_request_target is not
+  # used because GitHub blocks it on public repositories by default.
+  push:
     branches:
       - master-next
-    types: ["closed"]
 
 permissions:
   contents: write
   pull-requests: write
 
 jobs:
+  check:
+    name: Find merged PR
+    if: github.event_name == 'push'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      backport: ${{ steps.pr.outputs.backport }}
+      number: ${{ steps.pr.outputs.number }}
+    steps:
+      - name: Find merged PR and check its labels
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          PR=""
+          for attempt in 1 2 3 4 5 6; do
+            PR=$(gh api "repos/$REPO/commits/$SHA/pulls" \
+              --jq '[.[] | select(.merged_at != null)][0] // empty')
+            [ -n "$PR" ] && break
+            sleep 10
+          done
+          if [ -z "$PR" ]; then
+            echo "No merged PR found for $SHA. Skipping backport."
+            echo "backport=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          NUMBER=$(echo "$PR" | jq -r '.number')
+          LABELS=$(echo "$PR" | jq -r '.labels[].name')
+          echo "PR #$NUMBER labels: $(echo $LABELS)"
+          echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
+          if echo "$LABELS" | grep -qxE 'version-upgrade|auto-backport'; then
+            echo "backport=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "PR #$NUMBER is not labelled for backport. Skipping."
+            echo "backport=false" >> "$GITHUB_OUTPUT"
+          fi
+
   backport:
     name: Backport to release branches
+    needs: check
     runs-on: ubuntu-22.04
-    # For pull_request_target: only run when merged and labeled
-    # For workflow_dispatch: always run
+    # For push: only run when the merged PR is labelled for backport.
+    # For workflow_dispatch: always run. check is skipped, and !cancelled()
+    # stops that skip from also skipping this job.
     if: |
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.pull_request.merged == true &&
-       (contains(github.event.pull_request.labels.*.name, 'version-upgrade') ||
-        contains(github.event.pull_request.labels.*.name, 'auto-backport')))
+      !cancelled() &&
+      (github.event_name == 'workflow_dispatch' ||
+       needs.check.outputs.backport == 'true')
     steps:
       - name: Checkout meta-aws
         uses: actions/checkout@v4
@@ -80,7 +123,7 @@ jobs:
           INPUT_SRCREV: ${{ inputs.srcrev }}
           INPUT_SHA256SUMS: ${{ inputs.sha256sums }}
           INPUT_TARGET_BRANCHES: ${{ inputs.target_branches }}
-          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          MERGE_SHA: ${{ github.sha }}
         run: |
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             echo "Using workflow_dispatch inputs"
@@ -108,7 +151,7 @@ jobs:
             else
               echo "sha256sums=" >> $GITHUB_OUTPUT
             fi
-            echo "target_branches=scarthgap-next whinlatter-next wrynose-next" >> $GITHUB_OUTPUT
+            echo "target_branches=scarthgap-next wrynose-next" >> $GITHUB_OUTPUT
             echo "skip=false" >> $GITHUB_OUTPUT
           fi
 
@@ -121,7 +164,7 @@ jobs:
           SRCREV: ${{ steps.params.outputs.srcrev }}
           SHA256SUMS: ${{ steps.params.outputs.sha256sums }}
           TARGET_BRANCHES: ${{ steps.params.outputs.target_branches }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ needs.check.outputs.number }}
         run: |
           echo "Recipe: $RECIPE"
           echo "Version: $VERSION"

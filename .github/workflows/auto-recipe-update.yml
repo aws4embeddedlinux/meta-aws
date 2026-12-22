@@ -6,6 +6,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 jobs:
   update:
     name: Recipe Update
@@ -36,7 +37,6 @@ jobs:
       - name: Install Helper Tool
         run: pip install ci/auto-upgrader
       - name: Initialize Build Environment
-        continue-on-error: true
         run: |
           bitbake/bin/bitbake-setup --setting default top-dir-prefix /home/runner \
             init --non-interactive \
@@ -56,10 +56,27 @@ jobs:
           sudo rm -f /swapfile
           sudo apt clean
           df -h          
+      # The upgrader treats a failing devtool check as "no upgrade", so a layer
+      # that does not parse would otherwise give a green run that does nothing.
+      - name: Check Layer Parses
+        run: |
+          source /home/runner/bitbake-builds/poky-without-meta-aws-poky-distro_poky-machine_qemux86-64/build/init-build-env
+          bitbake -p
       - name: Run Update
         run: |
           source /home/runner/bitbake-builds/poky-without-meta-aws-poky-distro_poky-machine_qemux86-64/build/init-build-env
           upgrader update --layer-path ${{ github.workspace }}/meta-aws --target-branch=${{ github.ref_name }}-next
+      - name: Summarize Update
+        working-directory: /home/runner/bitbake-builds/poky-without-meta-aws-poky-distro_poky-machine_qemux86-64/build
+        run: |
+          test -f result.json || { echo "::error::upgrader did not write result.json"; exit 1; }
+          {
+            echo "### auto-recipe-update"
+            echo "- upgraded: $(jq -r '[.success[].recipe] | join(", ")' result.json)"
+            echo "- failed: $(jq -r '[.fail[].recipe] | join(", ")' result.json)"
+            echo "- no upgrade: $(jq '.no_upgrade | length' result.json) recipes"
+          } >> "$GITHUB_STEP_SUMMARY"
+          jq -r '.fail[].recipe' result.json | while read -r r; do echo "::warning::upgrade failed for $r"; done
       - name: Push Result
         working-directory: ${{ github.workspace }}/meta-aws
         run: cat /home/runner/bitbake-builds/poky-without-meta-aws-poky-distro_poky-machine_qemux86-64/build/branches.txt | xargs -n1 git push origin
@@ -69,6 +86,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.MAINTAINER_TOKEN }}
         run: upgrader create-pulls --branch-file=/home/runner/bitbake-builds/poky-without-meta-aws-poky-distro_poky-machine_qemux86-64/build/branches.txt --repo=${{ github.repository }} --target-branch=${{ github.ref_name }}-next
       - name: Publish Artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: updated-recipes
@@ -76,3 +94,24 @@ jobs:
             /home/runner/bitbake-builds/poky-without-meta-aws-poky-distro_poky-machine_qemux86-64/build/result.json
             /home/runner/bitbake-builds/poky-without-meta-aws-poky-distro_poky-machine_qemux86-64/build/upgrader.log
             /home/runner/bitbake-builds/poky-without-meta-aws-poky-distro_poky-machine_qemux86-64/build/branches.txt
+      # Scheduled-run failure emails only go to whoever last edited the cron
+      # line, so record failures in an issue that everyone can see.
+      - name: Report Failure
+        if: failure() && github.event_name == 'schedule'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = 'auto-recipe-update is failing';
+            const url = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo, state: 'open', per_page: 100 });
+            const existing = issues.find(i => i.title === title && !i.pull_request);
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: existing.number, body: `Failed again: ${url}` });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner, repo: context.repo.repo, title,
+                body: `The scheduled recipe upgrade run failed: ${url}\n\nClose this issue once the bot is working again.` });
+            }

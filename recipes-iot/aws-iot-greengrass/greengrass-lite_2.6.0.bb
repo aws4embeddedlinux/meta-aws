@@ -80,7 +80,7 @@ do_configure:prepend() {
     fi
 }
 
-do_configure[network] = "${@'1' if d.getVar('DISABLE_FETCHCONTENT') else '0'}"
+do_configure[network] = "${@'True' if d.getVar('DISABLE_FETCHCONTENT') else 'False'}"
 
 # Fleet provisioning configuration - overwrite in your local config, e.g. IOT_DATA_ENDPOINT:pn-greengrass-lite = "xxx"
 IOT_DATA_ENDPOINT ?= ""
