@@ -20,14 +20,13 @@ PACKAGECONFIG[pkcs11] = ",,greengrass-plugin-pkcs11,greengrass-plugin-pkcs11"
 
 SRC_URI = "\
     https://d2s8p88vqu9w66.cloudfront.net/releases/greengrass-${PV}.zip;subdir=greengrass-bin \
-    file://001-service-time-wait.patch \
     file://002-fix-service-exec-and-docker.patch \
     file://greengrassv2-init.yaml \
     file://run-ptest \
     file://config.yaml.template \
     "
 
-SRC_URI[sha256sum] = "f07742c76eca868617127b5c6c9028e41c45c2b4ec25dd0db6f3b40ef7638b4e"
+SRC_URI[sha256sum] = "9d7b620633d09180f81a6b7d31e9dd6bb53dab3c038f32d788ade6469e583d6e"
 UPSTREAM_CHECK_REGEX ?= "releases/tag/v?(?P<pver>\d+(\.\d+)+)"
 
 UPSTREAM_CHECK_URI = "https://github.com/aws-greengrass/aws-greengrass-nucleus/tags"
