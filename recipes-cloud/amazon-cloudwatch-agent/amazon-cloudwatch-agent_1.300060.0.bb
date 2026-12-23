@@ -45,6 +45,9 @@ SRC_URI = "\
 
 SRCREV = "01b3fbdbe2d2234a44b1219d4f71d11335b771f2"
 
+# upstream has one old v2.0.4 tag (2020); only follow the 1.x releases
+UPSTREAM_CHECK_GITTAGREGEX = "v(?P<pver>1\.\d+\.\d+)"
+
 # Include the generated files (these will be created by do_update_modules)
 require ${BPN}-go-mods.inc
 require ${BPN}-licenses.inc
