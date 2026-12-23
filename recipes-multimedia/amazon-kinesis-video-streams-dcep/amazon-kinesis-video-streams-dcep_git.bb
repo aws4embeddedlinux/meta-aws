@@ -15,6 +15,7 @@ inherit cmake ptest
 # upstream has no release tags; follow main
 UPSTREAM_CHECK_COMMITS = "1"
 
+# nooelint: oelint.vars.dependsappend
 DEPENDS = "openssl"
 
 EXTRA_OECMAKE = ""
@@ -26,7 +27,9 @@ FILES:${PN}-dev = "${includedir}/*"
 FILES:${PN}-staticdev = "${libdir}/*.a"
 
 # Skip QA check for buildpaths in ptest package
+# nooelint: oelint.vars.insaneskip
 INSANE_SKIP:${PN}-ptest += "buildpaths"
+# nooelint: oelint.vars.insaneskip
 INSANE_SKIP:${PN}-dbg += "buildpaths"
 
 do_install_ptest() {
