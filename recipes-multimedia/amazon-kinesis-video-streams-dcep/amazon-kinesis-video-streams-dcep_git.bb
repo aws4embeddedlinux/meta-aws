@@ -4,13 +4,16 @@ HOMEPAGE = "https://github.com/awslabs/amazon-kinesis-video-streams-dcep"
 LICENSE = "Apache-2.0"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=34400b68072d710fecd0a2940a0d1658"
 
-SRCREV = "89bc7c2433e8d981c42bd24a119c74eb5b5ce5a5"
-SRC_URI = "git://github.com/moninom1/amazon-kinesis-video-streams-dcep.git;protocol=https;branch=docker \
+SRCREV = "7c7678d2e8aa2c051e4af65a5772f394b61d66e8"
+SRC_URI = "git://github.com/awslabs/amazon-kinesis-video-streams-dcep.git;protocol=https;branch=main \
            file://run-ptest \
            file://endianness_test.c \
           "
 
 inherit cmake ptest
+
+# upstream has no release tags; follow main
+UPSTREAM_CHECK_COMMITS = "1"
 
 DEPENDS = "openssl"
 
