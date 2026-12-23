@@ -1,4 +1,7 @@
-Fix systemd service ExecStart and add Docker dependencies
+From d57a8a1b8190f582a564e444fed6369eafaa7d1a Mon Sep 17 00:00:00 2001
+From: Thomas Roos <throos@amazon.de>
+Date: Tue, 25 Nov 2025 14:29:01 +0000
+Subject: [PATCH] Fix systemd service ExecStart and add Docker dependencies
 
 This patch addresses two issues:
 
@@ -10,7 +13,12 @@ This patch addresses two issues:
 See: https://github.com/aws4embeddedlinux/meta-aws/issues/14242
 
 Upstream-Status: Inappropriate [OE-Specific]
+---
+ scripts/greengrass.service.template | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
 
+diff --git a/scripts/greengrass.service.template b/scripts/greengrass.service.template
+index 209b3e92..e1404650 100644
 --- a/scripts/greengrass.service.template
 +++ b/scripts/greengrass.service.template
 @@ -2,6 +2,7 @@
