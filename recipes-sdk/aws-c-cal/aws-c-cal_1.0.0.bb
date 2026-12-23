@@ -28,7 +28,7 @@ inherit cmake ptest pkgconfig
 COMPATIBLE_HOST:arm = "null"
 
 PACKAGECONFIG ??= "\
-    ${@bb.utils.contains('PTEST_ENABLED', '1', 'with-tests', '', d)} \
+    ${@('with-tests' if bb.utils.to_boolean(d.getVar('PTEST_ENABLED'), False) else '')} \
     "
 
 # CMAKE_CROSSCOMPILING=ON will disable building the tests

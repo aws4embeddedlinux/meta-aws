@@ -29,10 +29,10 @@ inherit cmake ptest pkgconfig
 CFLAGS:append = " -Wl,-Bsymbolic"
 
 PACKAGECONFIG ?= "\
-    ${@bb.utils.contains('PTEST_ENABLED', '1', 'with-tests', '', d)} \
+    ${@('with-tests' if bb.utils.to_boolean(d.getVar('PTEST_ENABLED'), False) else '')} \
     "
 
-PACKAGECONFIG:append:x86-64 = " ${@bb.utils.contains('PTEST_ENABLED', '1', 'sanitize', '', d)}"
+PACKAGECONFIG:append:x86-64 = " ${@('sanitize' if bb.utils.to_boolean(d.getVar('PTEST_ENABLED'), False) else '')}"
 
 # enable PACKAGECONFIG = "static" to build static instead of shared libs
 PACKAGECONFIG[static] = "-DBUILD_SHARED_LIBS=OFF,-DBUILD_SHARED_LIBS=ON"

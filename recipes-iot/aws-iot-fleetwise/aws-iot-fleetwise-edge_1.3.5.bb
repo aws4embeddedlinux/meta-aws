@@ -37,10 +37,10 @@ COMPATIBLE_HOST:arm = "null"
 FILES:${PN} += "${systemd_system_unitdir}"
 
 PACKAGECONFIG ?= "\
-    ${@bb.utils.contains('PTEST_ENABLED', '1', 'with-tests', '', d)} \
+    ${@('with-tests' if bb.utils.to_boolean(d.getVar('PTEST_ENABLED'), False) else '')} \
     "
 
-PACKAGECONFIG:append:x86-64 = " ${@bb.utils.contains('PTEST_ENABLED', '1', 'sanitize', '', d)}"
+PACKAGECONFIG:append:x86-64 = " ${@('sanitize' if bb.utils.to_boolean(d.getVar('PTEST_ENABLED'), False) else '')}"
 
 PACKAGECONFIG[pulseaudio] = "-DPULSEAUDIO=TRUE, -DPULSEAUDIO=FALSE, pulseaudio"
 

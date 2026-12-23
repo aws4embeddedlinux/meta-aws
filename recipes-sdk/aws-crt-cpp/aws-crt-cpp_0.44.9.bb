@@ -53,7 +53,7 @@ OECMAKE_GENERATOR = "Unix Makefiles"
 PACKAGECONFIG[build-deps] = "-DBUILD_DEPS=ON,-DBUILD_DEPS=OFF"
 
 PACKAGECONFIG ??= "\
-    ${@bb.utils.contains('PTEST_ENABLED', '1', 'with-tests', '', d)} \
+    ${@('with-tests' if bb.utils.to_boolean(d.getVar('PTEST_ENABLED'), False) else '')} \
     "
 
 PACKAGECONFIG:append:riscv64 = " \
@@ -63,7 +63,7 @@ PACKAGECONFIG:append:riscv64 = " \
 # Sanitizer is disabled with build-deps=OFF because system SDK libraries
 # are not compiled with ASan, causing ASan runtime load order errors.
 # TODO: Re-enable by adding sanitize PACKAGECONFIG to all SDK chain recipes.
-#PACKAGECONFIG:append:x86-64 = " ${@bb.utils.contains('PTEST_ENABLED', '1', 'sanitize', '', d)}"
+#PACKAGECONFIG:append:x86-64 = " ${@('sanitize' if bb.utils.to_boolean(d.getVar('PTEST_ENABLED'), False) else '')}"
 
 EXTRA_OECMAKE += "${@bb.utils.contains('PACKAGECONFIG', 'sanitize', '-DCMAKE_BUILD_TYPE=Debug', '-DCMAKE_BUILD_TYPE=Release', d)}"
 

@@ -32,7 +32,7 @@ inherit cmake pkgconfig ptest
 COMPATIBLE_MACHINE:riscv64 = "null"
 
 PACKAGECONFIG ??= "\
-    ${@bb.utils.contains('PTEST_ENABLED', '1', 'with-tests with-samples', '', d)} \
+    ${@('with-tests with-samples' if bb.utils.to_boolean(d.getVar('PTEST_ENABLED'), False) else '')} \
     "
 
 PACKAGECONFIG[with-tests] = "-DBUILD_TEST=ON,-DBUILD_TEST=OFF,gtest"
@@ -65,7 +65,7 @@ EXTRA_OECMAKE += "\
     -DDEBUG_HEAP=OFF \
     -DCOMPILER_WARNINGS=OFF \
     -DALIGNED_MEMORY_MODEL=${@'ON' if 'riscv' in d.getVar('TARGET_ARCH') else 'OFF'} \
-    ${@bb.utils.contains('PTEST_ENABLED', '1', '-DDBUILD_TEST=ON -DCMAKE_BUILD_TYPE=Debug ', '-DBUILD_TEST=OFF -DCMAKE_BUILD_TYPE=Release', d)} \
+    ${@('-DDBUILD_TEST=ON -DCMAKE_BUILD_TYPE=Debug ' if bb.utils.to_boolean(d.getVar('PTEST_ENABLED'), False) else '-DBUILD_TEST=OFF -DCMAKE_BUILD_TYPE=Release')} \
 "
 
 FILES_SOLIBSDEV = ""

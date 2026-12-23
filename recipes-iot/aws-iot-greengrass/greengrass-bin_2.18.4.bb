@@ -15,7 +15,7 @@ DEPENDS += "gettext-native"
 DEPENDS += "python3-pyyaml-native"
 
 # enable fleetprovisioning for testing by default to get test coverage
-PACKAGECONFIG ??= "${@bb.utils.contains('PTEST_ENABLED', '1', 'fleetprovisioning', '', d)}"
+PACKAGECONFIG ??= "${@('fleetprovisioning' if bb.utils.to_boolean(d.getVar('PTEST_ENABLED'), False) else '')}"
 
 PACKAGECONFIG[fleetprovisioning] = ",,greengrass-plugin-fleetprovisioning,greengrass-plugin-fleetprovisioning"
 PACKAGECONFIG[pkcs11] = ",,greengrass-plugin-pkcs11,greengrass-plugin-pkcs11"
