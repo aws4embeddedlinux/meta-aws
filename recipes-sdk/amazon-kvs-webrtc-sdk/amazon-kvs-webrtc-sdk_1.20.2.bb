@@ -18,19 +18,20 @@ DEPENDS += "\
 
 PROVIDES += "aws/amazon-kvs-webrtc-sdk"
 
-BRANCH = "main"
-SRC_URI = "\
-    git://github.com/awslabs/amazon-kinesis-video-streams-webrtc-sdk-c.git;protocol=https;branch=${BRANCH} \
-    file://001-disable-download-of-kvs-common-lws.patch \
-    file://run-ptest \
-    file://ptest_result.py \
-"
+BRANCH = "release-v1.20.2"
+SRC_URI = "git://github.com/awslabs/amazon-kinesis-video-streams-webrtc-sdk-c.git;protocol=https;branch=${BRANCH} \
+           file://001-disable-download-of-kvs-common-lws.patch \
+           file://run-ptest \
+           file://ptest_result.py \
+           "
 
-SRCREV = "ef4649473b2d1dc25215eca9d21cda6c802c06f2"
+SRCREV = "daa6be1ead78ab511218a772af4a4a2baa9e945c"
 
 S = "${WORKDIR}/git"
 
 inherit cmake pkgconfig ptest
+
+COMPATIBLE_MACHINE:riscv64 = "null"
 
 PACKAGECONFIG ??= "\
     ${@bb.utils.contains('PTEST_ENABLED', '1', 'with-tests with-samples', '', d)} \
@@ -65,7 +66,7 @@ EXTRA_OECMAKE += "\
     -DUNDEFINED_BEHAVIOR_SANITIZER=OFF \
     -DDEBUG_HEAP=OFF \
     -DCOMPILER_WARNINGS=OFF \
-    -DALIGNED_MEMORY_MODEL=OFF \
+    -DALIGNED_MEMORY_MODEL=${@'ON' if 'riscv' in d.getVar('TARGET_ARCH') else 'OFF'} \
     ${@bb.utils.contains('PTEST_ENABLED', '1', '-DDBUILD_TEST=ON -DCMAKE_BUILD_TYPE=Debug ', '-DBUILD_TEST=OFF -DCMAKE_BUILD_TYPE=Release', d)} \
 "
 
