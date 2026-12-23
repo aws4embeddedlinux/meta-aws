@@ -230,11 +230,13 @@ jobs:
             echo "Excluded aws-cli and aws-cli-v2 from ptest (file clash + urllib3 1.x/2.x conflict)"
           fi
 
-          # Handle mutually exclusive corretto versions - keep only corretto-11-bin
-          if echo "$RECIPES" | grep -qw "corretto-11-bin"; then
+          # Corretto JDKs declare RCONFLICTS with each other on x86-64 only (see their
+          # recipes), so on qemux86-64 keep only corretto-11-bin (maven and greengrass-bin
+          # pull in java-11, so any other corretto version conflicts in the image).
+          if [ "${{ matrix.machine }}" = "qemux86-64" ] && echo "$RECIPES" | tr ' ' '\n' | grep -q '^corretto-[0-9]*-bin$'; then
             RECIPES=$(echo "$RECIPES" | tr ' ' '\n' | grep -v '^corretto-[0-9]*-bin$' | tr '\n' ' ')
             RECIPES="$RECIPES corretto-11-bin"
-            echo "Kept only corretto-11-bin (corretto versions are mutually exclusive)"
+            echo "Kept only corretto-11-bin on qemux86-64 (corretto versions conflict on x86-64)"
           fi
 
           echo RECIPES to build, test: "$RECIPES"
