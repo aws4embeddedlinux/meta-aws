@@ -38,7 +38,7 @@ EXTRA_OECMAKE += "\
 "
 
 PACKAGECONFIG ??= "\
-    ${@bb.utils.contains('PTEST_ENABLED', '1', 'with-tests', '', d)} \
+    ${@('with-tests' if bb.utils.to_boolean(d.getVar('PTEST_ENABLED'), False) else '')} \
     "
 
 # enable PACKAGECONFIG = "static" to build static instead of shared libs

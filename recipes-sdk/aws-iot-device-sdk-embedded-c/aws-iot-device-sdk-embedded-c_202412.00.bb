@@ -21,7 +21,7 @@ inherit cmake ptest pkgconfig
 
 PACKAGECONFIG ??= "\
     with-demos \
-    ${@bb.utils.contains('PTEST_ENABLED', '1', 'with-tests','', d)} \
+    ${@('with-tests' if bb.utils.to_boolean(d.getVar('PTEST_ENABLED'), False) else '')} \
     "
 
 EXTRA_OECMAKE += "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"

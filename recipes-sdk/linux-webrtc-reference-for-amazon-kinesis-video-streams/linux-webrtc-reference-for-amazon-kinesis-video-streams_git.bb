@@ -41,7 +41,7 @@ SRCREV = "e84e54774f4d1f021bd195a66a0c2457faea7346"
 
 UPSTREAM_CHECK_COMMITS = True
 
-PACKAGECONFIG:append:x86-64 = " ${@bb.utils.contains('PTEST_ENABLED', '1', 'sanitize', '', d)}"
+PACKAGECONFIG:append:x86-64 = " ${@('sanitize' if bb.utils.to_boolean(d.getVar('PTEST_ENABLED'), False) else '')}"
 
 PACKAGECONFIG[sanitize] = ",, gcc-sanitizers"
 
