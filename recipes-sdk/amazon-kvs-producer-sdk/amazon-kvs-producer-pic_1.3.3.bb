@@ -18,7 +18,7 @@ UPSTREAM_VERSION_UNKNOWN = True
 UPSTREAM_CHECK_GITTAGREGEX = "git_invalid_tag_regex"
 # this SRCREV commit id should not different than this:
 # https://github.com/awslabs/amazon-kinesis-video-streams-producer-c/blob/master/CMake/Dependencies/libkvspic-CMakeLists.txt
-SRCREV = "a9ec1d202750d41188922590a779c9b9d213ba14"
+SRCREV = "8acc72740fdc432c700ab2c04591e37518fee750"
 
 inherit cmake pkgconfig ptest
 
