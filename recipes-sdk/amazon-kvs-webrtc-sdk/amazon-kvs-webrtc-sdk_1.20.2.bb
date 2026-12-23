@@ -18,15 +18,14 @@ DEPENDS += "\
 
 PROVIDES += "aws/amazon-kvs-webrtc-sdk"
 
-BRANCH = "main"
-SRC_URI = "\
-    git://github.com/awslabs/amazon-kinesis-video-streams-webrtc-sdk-c.git;protocol=https;branch=${BRANCH} \
-    file://001-disable-download-of-kvs-common-lws.patch \
-    file://run-ptest \
-    file://ptest_result.py \
-"
+BRANCH = "release-v1.20.2"
+SRC_URI = "git://github.com/awslabs/amazon-kinesis-video-streams-webrtc-sdk-c.git;protocol=https;branch=${BRANCH} \
+           file://001-disable-download-of-kvs-common-lws.patch \
+           file://run-ptest \
+           file://ptest_result.py \
+           "
 
-SRCREV = "9eebcc45e207e3054437da2858b1954cb87d234a"
+SRCREV = "daa6be1ead78ab511218a772af4a4a2baa9e945c"
 
 inherit cmake pkgconfig ptest
 
