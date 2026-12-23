@@ -5,10 +5,14 @@ HOMEPAGE = "https://pypi.org/project/ruamel.yaml.clib/"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=40323d21fb440c36bfd8e28c280977de"
 
-SRC_URI = "https://files.pythonhosted.org/packages/ea/97/60fda20e2fb54b83a61ae14648b0817c8f5d84a3821e40bfbdae1437026a/ruamel_yaml_clib-0.2.15.tar.gz"
+SRC_URI = "https://files.pythonhosted.org/packages/source/r/ruamel_yaml_clib/ruamel_yaml_clib-${PV}.tar.gz"
 SRC_URI[sha256sum] = "46e4cc8c43ef6a94885f72512094e482114a8a706d3c555a34ed4b0d20200600"
 
 S = "${UNPACKDIR}/ruamel.yaml.clib-${PV}"
+
+# the sdist was called ruamel.yaml.clib-<ver> up to 0.2.14
+UPSTREAM_CHECK_URI = "https://pypi.org/simple/ruamel-yaml-clib/"
+UPSTREAM_CHECK_REGEX = "ruamel[._]yaml[._]clib-(?P<pver>\d+(\.\d+)+)\.tar\.gz"
 
 inherit setuptools3 ptest
 
