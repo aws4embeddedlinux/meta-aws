@@ -3,7 +3,7 @@ DESCRIPTION = "Apache Maven is a software project management and comprehension t
 HOMEPAGE = "http://maven.apache.org"
 SECTION = "devel"
 LICENSE = "Apache-2.0"
-LIC_FILES_CHKSUM = "file://${S}/LICENSE;md5=d8588a64ef8c5eb9c3545dd9114be451"
+LIC_FILES_CHKSUM = "file://LICENSE;md5=d8588a64ef8c5eb9c3545dd9114be451"
 
 SRC_URI = "\
     https://archive.apache.org/dist/maven/maven-3/${PV}/binaries/apache-maven-${PV}-bin.tar.gz \
@@ -13,6 +13,11 @@ SRC_URI = "\
 SRC_URI[sha256sum] = "fa2c9948729296c23afd18fd01a90f62cdda09a46191b54a8bc3764c2eee812e"
 SRC_URI[sha1sum] = "3bdcdd002f5453b9d5bb417ee0d4d22a545c34b2"
 SRC_URI[sha384sum] = "06eb477f2176b2ee41bfbcaab959e0b486ef2e39503a7ccddb194387709c6305bd22a83b0a1524e4187588004b6cb733"
+# maven-native is only used to build greengrass offline from greengrass-maven-deps.inc.
+# A new Maven can need plugin versions that aren't in that list, so upgrade maven by hand
+# together with greengrass (bitbake greengrass -c update_maven_deps), not by the bot.
+UPSTREAM_VERSION_UNKNOWN = "1"
+
 SRC_URI[sha512sum] = "0a1be79f02466533fc1a80abbef8796e4f737c46c6574ede5658b110899942a94db634477dfd3745501c80aef9aac0d4f841d38574373f7e2d24cce89d694f70"
 
 PR = "r0"
