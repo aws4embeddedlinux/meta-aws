@@ -261,6 +261,15 @@ jobs:
             echo "Kept only corretto-11-bin on qemux86-64 (corretto versions conflict on x86-64)"
           fi
 
+          # greengrass and greengrass-bin both install /greengrass/v2, so their ptest packages
+          # clash in one image. When a change touches both, test greengrass-bin on qemuarm64
+          # and greengrass on the other machines.
+          if echo "$RECIPES" | tr ' ' '\n' | grep -qx "greengrass" && echo "$RECIPES" | tr ' ' '\n' | grep -qx "greengrass-bin"; then
+            if [ "${{ matrix.machine }}" = "qemuarm64" ]; then DROP=greengrass; else DROP=greengrass-bin; fi
+            RECIPES=$(echo "$RECIPES" | tr ' ' '\n' | grep -vx "$DROP" | tr '\n' ' ')
+            echo "Excluded $DROP on ${{ matrix.machine }} (greengrass and greengrass-bin conflict)"
+          fi
+
           # Handle RCONFLICTS: aws-iot-device-sdk-cpp-v2 conflicts with aws-c-iot (see #15582)
           # The SDK bundles its own aws-c-iot when build-deps is enabled
           if echo "$RECIPES" | grep -qw "aws-iot-device-sdk-cpp-v2" && echo "$RECIPES" | grep -qw "aws-c-iot"; then
