@@ -1,0 +1,21 @@
+From: Greg Breen <gregbree@amazon.com>
+Date: Thu, 24 Dec 2026 03:30:00 +0000
+Subject: [PATCH] unity: pass ERB trim_mode as a keyword argument
+
+Ruby 4.0's ERB only accepts ERB.new(str, trim_mode: ...); the old
+positional (str, safe_level, trim_mode) form fails with "wrong number of
+arguments (given 3, expected 1)", so generating the unit test runners
+fails with -DBUILD_TESTS=ON. The keyword form works since Ruby 2.6.
+
+Upstream-Status: Backport [https://github.com/ThrowTheSwitch/Unity/blob/v2.6.1/auto/generate_test_runner.rb]
+Signed-off-by: Greg Breen <gregbree@amazon.com>
+---
+ libraries/3rdparty/CMock/vendor/unity/auto/generate_test_runner.rb | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/libraries/3rdparty/CMock/vendor/unity/auto/generate_test_runner.rb b/libraries/3rdparty/CMock/vendor/unity/auto/generate_test_runner.rb
+--- a/libraries/3rdparty/CMock/vendor/unity/auto/generate_test_runner.rb
++++ b/libraries/3rdparty/CMock/vendor/unity/auto/generate_test_runner.rb
+@@ -344,1 +344,1 @@
+-    template = ERB.new(File.read(File.join(__dir__, 'run_test.erb')), nil, '<>')
++    template = ERB.new(File.read(File.join(__dir__, 'run_test.erb')), trim_mode: '<>')
