@@ -13,6 +13,7 @@ DEPENDS = "\
 SRC_URI = "\
     gitsm://github.com/aws/aws-iot-device-sdk-embedded-C.git;protocol=https;branch=main \
     file://run-ptest \
+    file://0001-unity-pass-ERB-trim_mode-as-a-keyword.patch \
     "
 
 SRCREV = "da99638ec373c791a45557b0cd91fc20968d492d"
