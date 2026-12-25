@@ -28,7 +28,7 @@ SRC_URI = "\
     file://config.yaml.template \
     "
 
-SRC_URI[sha256sum] = "9d7b620633d09180f81a6b7d31e9dd6bb53dab3c038f32d788ade6469e583d6e"
+SRC_URI[sha256sum] = "65c3730d482a4cf1a4b1347e5b2456cb44054b91a1c42f3560bce79acaa81576"
 UPSTREAM_CHECK_REGEX ?= "releases/tag/v?(?P<pver>\d+(\.\d+)+)"
 
 UPSTREAM_CHECK_URI = "https://github.com/aws-greengrass/aws-greengrass-nucleus/tags"
