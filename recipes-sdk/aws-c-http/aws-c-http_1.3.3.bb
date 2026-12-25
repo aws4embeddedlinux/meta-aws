@@ -23,7 +23,7 @@ SRC_URI = "\
     file://run-ptest \
     "
 
-SRCREV = "d73ecbe0fa253af42d74a349c077c6406d2edaf0"
+SRCREV = "8aa5c68b2c662d694de322d5440a35b45cfe5172"
 
 inherit cmake ptest pkgconfig
 
