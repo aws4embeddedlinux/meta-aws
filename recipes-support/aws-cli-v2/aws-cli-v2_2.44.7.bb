@@ -32,7 +32,7 @@ SRC_URI = "\
     file://run-ptest \
 "
 
-SRCREV = "a50779ac4c77ee10e8639f0c4735a460d1f4eab0"
+SRCREV = "90d75044976e161aeddef84d1fb0e71b1265a7af"
 
 S = "${WORKDIR}/git"
 
