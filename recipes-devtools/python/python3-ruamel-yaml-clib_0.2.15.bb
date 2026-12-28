@@ -3,13 +3,15 @@ DESCRIPTION = "YAML parser/emitter that supports roundtrip preservation of comme
 HOMEPAGE = "https://pypi.org/project/ruamel.yaml.clib/"
 
 LICENSE = "MIT"
-LIC_FILES_CHKSUM = "file://LICENSE;md5=3628bf49cf3a3776a82e22f36f8857da"
+LIC_FILES_CHKSUM = "file://LICENSE;md5=40323d21fb440c36bfd8e28c280977de"
 
 PYPI_PACKAGE = "ruamel.yaml.clib"
+# the sdist is called ruamel_yaml_clib-<ver> since 0.2.15
+PYPI_ARCHIVE_NAME = "ruamel_yaml_clib-${PV}.${PYPI_PACKAGE_EXT}"
 
 inherit pypi setuptools3 native
 
-SRC_URI[sha256sum] = "6c8fbb13ec503f99a91901ab46e0b07ae7941cd527393187039aec586fdfd36f"
+SRC_URI[sha256sum] = "46e4cc8c43ef6a94885f72512094e482114a8a706d3c555a34ed4b0d20200600"
 
 RDEPENDS:${PN} += "\
     ${PYTHON_PN}-shell \

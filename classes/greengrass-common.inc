@@ -1,4 +1,4 @@
-# oelint-disable: oelint.bbclass.underscores
+# nooelint: oelint.bbclass.underscores
 # Common Greengrass definitions
 
 GG_BASENAME = "greengrass/v2"

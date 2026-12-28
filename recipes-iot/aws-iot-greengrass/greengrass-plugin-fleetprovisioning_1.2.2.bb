@@ -35,6 +35,9 @@ AWS_REGION ?= ""
 SRC_URI[fleetprovisioning.sha256sum] = "1e7fdc625d4e1e7795d63f0e97981feecad526277bf211154505de145009e8c1"
 SRC_URI[license.sha256sum] = "09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b"
 
+UPSTREAM_CHECK_URI = "https://github.com/aws-greengrass/aws-greengrass-fleet-provisioning-by-claim/tags"
+UPSTREAM_CHECK_REGEX = "releases/tag/v?(?P<pver>\d+(\.\d+)+)"
+
 do_install:prepend() {
 
     install -d ${GG_ROOT}/claim-certs

@@ -20,3 +20,6 @@ SRC_URI = "https://d2s8p88vqu9w66.cloudfront.net/releases/Pkcs11Provider/aws.gre
 
 SRC_URI[sha256sum] = "00516cbdaa39fd3a9436eba3efae5388a7a82b3fedc60a5af675200737f5737c"
 SRC_URI[license.sha256sum] = "09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b"
+
+UPSTREAM_CHECK_URI = "https://github.com/aws-greengrass/aws-greengrass-pkcs11-provider/tags"
+UPSTREAM_CHECK_REGEX = "releases/tag/v?(?P<pver>\d+(\.\d+)+)"

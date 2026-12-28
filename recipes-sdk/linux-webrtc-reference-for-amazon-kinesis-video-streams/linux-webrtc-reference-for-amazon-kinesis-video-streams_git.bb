@@ -30,12 +30,14 @@ OECMAKE_C_FLAGS:append = " -DLIBRARY_LOG_LEVEL=LOG_INFO"
 CFLAGS:append:arm = " -Wno-error=format="
 CFLAGS:append = " -Wno-error=discarded-qualifiers"
 
-SRC_URI += "\
+SRC_URI = "\
      gitsm://github.com/awslabs/linux-webrtc-reference-for-amazon-kinesis-video-streams.git;protocol=https;branch=main \
      file://run-ptest \
+     file://001-libwebsockets-cmake-3-5.patch \
+     file://002-usrsctp-cmake-3-5.patch \
 "
 
-SRCREV = "bf916b16ce0fef99e3023a1162cc8ce6bb722ea4"
+SRCREV = "e84e54774f4d1f021bd195a66a0c2457faea7346"
 
 UPSTREAM_CHECK_COMMITS = "1"
 
@@ -162,4 +164,33 @@ OECMAKE_CXX_FLAGS += "${@bb.utils.contains('PACKAGECONFIG', 'sanitize', '-fsanit
 
 # nooelint: oelint.vars.insaneskip:INSANE_SKIP
 INSANE_SKIP:${PN} += "buildpaths"
+
+# nooelint: oelint.vars.insaneskip:INSANE_SKIP
 INSANE_SKIP:${PN}-dbg += "buildpaths"
+
+
+# Workaround (#17344): gitsm ignores "update = none" and fetches the nested
+# submodule chain dcep -> test/CMock -> vendor/c_exception, which pins
+# CException commit 37673b7. CException's history rewrite (2026-08-24) left
+# that commit unreachable from any ref, and bitbake only fetches refs. GitHub
+# still serves it by SHA: fetch it into bitbake's CException clone under a
+# private ref first. Needed while the pinned chain references 37673b7.
+CEXCEPTION_ORPHAN_REV = "37673b75954b33ebd593d180993c64d3bef45bc0"
+python fetch_cexception_orphan() {
+    import os
+    rev = d.getVar("CEXCEPTION_ORPHAN_REV")
+    url = "https://github.com/throwtheswitch/cexception.git"
+    clonedir = os.path.join(d.getVar("DL_DIR"), "git2", "github.com.throwtheswitch.cexception.git")
+    git = ["git", "-C", clonedir]
+    if os.path.isdir(clonedir):
+        try:
+            bb.process.run(git + ["cat-file", "-e", rev + "^{commit}"])
+            return
+        except bb.process.ExecutionError:
+            pass
+    else:
+        bb.utils.mkdirhier(os.path.dirname(clonedir))
+        bb.process.run(["git", "clone", "--bare", "--mirror", url, clonedir])
+    bb.process.run(git + ["fetch", url, "+%s:refs/meta-aws/cexception-orphan" % rev])
+}
+do_fetch[prefuncs] += "fetch_cexception_orphan"
