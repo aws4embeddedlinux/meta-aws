@@ -12,7 +12,7 @@ SRC_URI = "\
     file://python_dependency_test.py \
     "
 
-SRCREV = "93adfcc4416bbc214dd719b54710844bd8b16394"
+SRCREV = "7b2daa4cc80f58edabfa95f43034cef9c00279bc"
 S = "${WORKDIR}/git"
 
 inherit setuptools3 ptest
