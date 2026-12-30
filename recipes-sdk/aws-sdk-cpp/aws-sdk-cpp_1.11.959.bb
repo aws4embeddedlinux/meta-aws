@@ -21,7 +21,7 @@ SRC_URI = "\
     file://ptest_result.py \
     "
 
-SRCREV = "2c21972b4bb09450dcd5e2fd35e233c6e8ecfa15"
+SRCREV = "ee84e48dda06c1469db16cf39d6bf4e24d38722c"
 
 S = "${WORKDIR}/git"
 
