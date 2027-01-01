@@ -25,7 +25,7 @@ SRC_URI = "git://github.com/awslabs/amazon-kinesis-video-streams-webrtc-sdk-c.gi
            file://ptest_result.py \
            "
 
-SRCREV = "daa6be1ead78ab511218a772af4a4a2baa9e945c"
+SRCREV = "946707e2c425b888e3e7e5b490e78ddebe556b92"
 
 S = "${WORKDIR}/git"
 
